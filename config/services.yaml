@@ -33,3 +33,9 @@ services:
 
     App\Service\PurchaseWorkflow:
         public: true
+
+    App\Service\InventoryService:
+        public: true
+
+    App\Service\InventoryWorkflow:
+        public: true

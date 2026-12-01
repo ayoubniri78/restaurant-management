@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Entity\Ingredient;
+use App\Entity\InventoryItem;
 use App\Entity\OrderItem;
 use App\Entity\PurchaseItem;
 use App\Entity\StockMovement;
@@ -66,6 +67,15 @@ class StockService
         return $this->apply($ingredient, $quantity, StockMovementType::PURCHASE, $user, null, null, null, $unitCost, $purchaseItem);
     }
 
+    /**
+     * ADJUSTMENT movement with signed quantity (+/- base unit). Caller owns the transaction
+     * (see InventoryService::validateInventory). BR-10/BR-21 traceability via inventoryItem.
+     */
+    public function adjust(Ingredient $ingredient, string $signedQuantity, ?User $user, ?InventoryItem $inventoryItem): StockMovement
+    {
+        return $this->apply($ingredient, $signedQuantity, StockMovementType::ADJUSTMENT, $user, null, null, null, null, null, $inventoryItem);
+    }
+
     private function apply(
         Ingredient $ingredient,
         string $quantity,
@@ -76,6 +86,7 @@ class StockService
         ?string $comment = null,
         ?string $unitCost = null,
         ?PurchaseItem $purchaseItem = null,
+        ?InventoryItem $inventoryItem = null,
     ): StockMovement {
         $normalizedQuantity = $this->unitConverter->normalizeDecimal($quantity);
         $isDecreasing = StockMovementType::CONSUMPTION === $type || StockMovementType::LOSS === $type;
@@ -83,18 +94,20 @@ class StockService
         $this->entityManager->lock($ingredient, LockMode::PESSIMISTIC_WRITE);
 
         $currentStock = $this->unitConverter->normalizeDecimal($ingredient->getCurrentStock());
-        if ($isDecreasing && bccomp($normalizedQuantity, $currentStock, 8) > 0) {
-            throw new \RuntimeException('Stock cannot go negative (BR-08).');
-        }
-
         $newStock = $isDecreasing ? bcsub($currentStock, $normalizedQuantity, 8) : bcadd($currentStock, $normalizedQuantity, 8);
         $signedQuantity = $isDecreasing ? '-' . $normalizedQuantity : $normalizedQuantity;
+
+        // BR-08: stock can never go negative.
+        if (bccomp($newStock, '0', 8) < 0) {
+            throw new \RuntimeException('Stock cannot go negative (BR-08).');
+        }
 
         $movement = new StockMovement();
         $movement->setIngredient($ingredient);
         $movement->setUser($user);
         $movement->setOrderItem($orderItem);
         $movement->setPurchaseItem($purchaseItem);
+        $movement->setInventoryItem($inventoryItem);
         $movement->setType($type);
         $movement->setQuantity($this->unitConverter->formatDecimal($signedQuantity, 4));
         $movement->setUnit($ingredient->getBaseUnit());
