@@ -49,3 +49,11 @@
 ## 2026-12-01 - M3b order workflow - OrderService serve step
 
 - **OrderService::serveItem**: refuses cancelled items (BR-22) and already consumed items (BR-06); consumes stock via `StockService::consumeForOrder` (single transaction, pessimistic ingredient lock, BR-08) with requirements scaled by item quantity; snapshots cost from consumed movement unit costs (BR-18); sets `consumedAt`/`servedAt` and item status → SERVED.
+
+## 2026-12-02 - M3c purchase - Purchase reception + CMUP (step 1)
+
+- **PurchaseWorkflow**: purchase lifecycle DRAFT > ORDERED > RECEIVED (+CANCELLED before reception); RECEIVED is terminal/immutable, cannot cancel once received (BR-21). String-keyed transitions.
+- **PurchaseService**: `createPurchase` (ORDERED + `orderedAt`); `receivePurchase` runs in ONE DB transaction; per item converts quantity to base unit (`UnitConverter`, BR-03-style compatible units only), creates PURCHASE movement via `StockService::receive` (BR-09, BR-13, movement linked to purchase item), increases stock, updates weighted-average cost `newCost = (stock*cost + qty*price)/(stock+qty)` (PRD 7.2); then marks RECEIVED + `receivedAt`. BR-11 holds: past cost snapshots on order items are unaffected; only current `Ingredient.avgUnitCost` changes.
+- **StockService::receive**: PURCHASE movement; does NOT open its own transaction — caller (`PurchaseService::receivePurchase`) owns the single transaction so stock + status are atomic (still pessimistic-locks the ingredient). Added `purchaseItem` link on the movement. No stock-negative check for increases.
+- **CMUP ambiguity (simplest reading)**: PRD formula `newCost = (stock*cost + qty*price)/(stock+qty)`. `qty` is converted to base unit; `price` (PurchaseItem.unitPrice) is taken per the PRD literal formula in that same base-unit quantity — no extra price-per-unit conversion. Holds exactly when purchase unit == base unit. Flag for review.
+- **Tests**: `PurchaseWorkflowTest` (lifecycle/cancel); `PurchaseServiceTest` uses an isolated fresh ingredient (no shared-fixture pollution) verifying BR-13 timing, PURCHASE movement, stock + CMUP, BR-21 replay refusal. Full suite OK.

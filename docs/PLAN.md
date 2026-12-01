@@ -186,15 +186,18 @@
 
 ### M3c - Purchase, inventory, loss (`feat/m3c-purchase-inventory`, 1.5h)
 
+**Delivered in step 1**
+- [x] `PurchaseWorkflow` + `PurchaseService`: reception DRAFT>ORDERED>RECEIVED (+CANCELLED before reception); single transaction; PURCHASE movements; CMUP `newCost = (stock*cost + qty*price)/(stock+qty)`; immutable after RECEIVED (BR-11, BR-13, BR-21).
+
 **Deliverables**
-- [ ] Purchase reception: DRAFT>ORDERED>RECEIVED (+CANCELLED before reception). Reception creates PURCHASE movements, updates CMUP `newCost = (stock*cost + qty*price)/(stock+qty)`, immutable after RECEIVED (BR-11, BR-13, BR-21).
+- [x] Purchase reception: DRAFT>ORDERED>RECEIVED (+CANCELLED before reception). Reception creates PURCHASE movements, updates CMUP `newCost = (stock*cost + qty*price)/(stock+qty)`, immutable after RECEIVED (BR-11, BR-13, BR-21).
 - [ ] Inventory validation: OPEN>VALIDATED, theoretical qty snapshot at open, ADJUSTMENT per non-zero variance, immutable after VALIDATED (BR-10, BR-21).
 - [ ] Loss recording: LOSS movement with mandatory reason/user/comment optional; kitchen restricted to KITCHEN_ERROR (BR-19).
 
 **BR-xx covered**: BR-10, BR-11, BR-13, BR-19, BR-21.
 
 **Tests**
-- [ ] Integration: purchase reception + CMUP; received purchase immutable.
+- [x] Integration: purchase reception + CMUP; received purchase immutable.
 - [ ] Integration: inventory validation + adjustment; validated inventory immutable.
 - [ ] Integration: loss recording with reason/user; KITCHEN_ERROR role constraint covered in M4 security tests.
 
