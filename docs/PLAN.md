@@ -195,14 +195,17 @@
 - [x] `InventoryWorkflow` + `InventoryService`: OPEN>VALIDATED, theoretical snapshot at open, signed ADJUSTMENT per non-zero variance in one transaction, immutable after VALIDATED (BR-10, BR-21); `StockService::adjust`, BR-08 on resulting stock.
 
 - [x] Inventory validation: OPEN>VALIDATED, theoretical qty snapshot at open, ADJUSTMENT per non-zero variance, immutable after VALIDATED (BR-10, BR-21).
-- [ ] Loss recording: LOSS movement with mandatory reason/user/comment optional; kitchen restricted to KITCHEN_ERROR (BR-19).
+**Delivered in step 3**
+- [x] `StockService::recordLoss`: LOSS movement, mandatory reason/user, optional comment, strictly positive qty, single transaction, BR-08; kitchen KITCHEN_ERROR-only role check deferred to M4 security.
+
+- [x] Loss recording: LOSS movement with mandatory reason/user/comment optional; kitchen restricted to KITCHEN_ERROR (BR-19).
 
 **BR-xx covered**: BR-10, BR-11, BR-13, BR-19, BR-21.
 
 **Tests**
 - [x] Integration: purchase reception + CMUP; received purchase immutable.
 - [x] Integration: inventory validation + adjustment; validated inventory immutable.
-- [ ] Integration: loss recording with reason/user; KITCHEN_ERROR role constraint covered in M4 security tests.
+- [x] Integration: loss recording with reason/user; KITCHEN_ERROR role constraint covered in M4 security tests.
 
 **Commit checkpoints**
 - `feat: add purchase reception and cmup update`

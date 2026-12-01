@@ -64,3 +64,9 @@
 - **InventoryService**: `openInventory` creates OPEN inventory and snapshots `theoreticalQty = currentStock` for every active ingredient; `setCountedQty` only while OPEN; `validateInventory` in ONE transaction computes `variance = counted - theoretical`, creates signed ADJUSTMENT movement per non-zero variance (BR-09/BR-10, linked to inventoryItem), marks VALIDATED + `validatedAt`. Uncounted lines (countedQty NULL) and zero-variance lines produce no movement.
 - **StockService::adjust**: signed ADJUSTMENT; `apply` extended with `inventoryItem`; BR-08 generalized (stock can never go negative, checked on resulting stock, not just CONSUMPTION/LOSS).
 - **Ambiguity (simplest)**: only counted lines are adjusted; uncounted lines are skipped. Uncounted != counted-zero. Flag for review.
+
+## 2026-12-02 - M3c loss - Loss recording (step 3)
+
+- **StockService::recordLoss**: LOSS movement, strictly positive quantity (rejects 0/negative), mandatory `LossReason` (EXPIRED/DAMAGED/KITCHEN_ERROR/WASTE), mandatory responsible `User`, optional comment, optional orderItem link; single transaction; pessimistic lock; BR-08 (stock cannot go negative); BR-09 movement. Cost snapshot uses current avg unit cost. PRD BR-19 satisfied at service level.
+- **Kitchen restriction**: kitchen may report only KITCHEN_ERROR (PRD section 3) — NOT enforced in StockService; enforced at security/controller in M4 (matches plan "KITCHEN_ERROR role constraint covered in M4 security tests"). Service itself allows any reason; role gating is a security concern.
+- **Ambiguity (simplest)**: loss recorded at ingredient level; orderItem link optional. Kitchen preparation-loss UI/security deferred to M4.
