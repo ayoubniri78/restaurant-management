@@ -27,3 +27,9 @@ services:
 
     App\Service\OrderService:
         public: true
+
+    App\Service\PurchaseService:
+        public: true
+
+    App\Service\PurchaseWorkflow:
+        public: true

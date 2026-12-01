@@ -4,6 +4,7 @@ namespace App\Service;
 
 use App\Entity\Ingredient;
 use App\Entity\OrderItem;
+use App\Entity\PurchaseItem;
 use App\Entity\StockMovement;
 use App\Entity\User;
 use App\Enum\LossReason;
@@ -56,6 +57,15 @@ class StockService
         }
     }
 
+    /**
+     * PURCHASE movement. Caller owns the transaction (see PurchaseService::receivePurchase)
+     * so stock change + purchase status are atomic (BR-13, BR-21).
+     */
+    public function receive(Ingredient $ingredient, string $quantity, ?User $user, ?PurchaseItem $purchaseItem, string $unitCost): StockMovement
+    {
+        return $this->apply($ingredient, $quantity, StockMovementType::PURCHASE, $user, null, null, null, $unitCost, $purchaseItem);
+    }
+
     private function apply(
         Ingredient $ingredient,
         string $quantity,
@@ -64,6 +74,8 @@ class StockService
         ?OrderItem $orderItem,
         ?LossReason $reason = null,
         ?string $comment = null,
+        ?string $unitCost = null,
+        ?PurchaseItem $purchaseItem = null,
     ): StockMovement {
         $normalizedQuantity = $this->unitConverter->normalizeDecimal($quantity);
         $isDecreasing = StockMovementType::CONSUMPTION === $type || StockMovementType::LOSS === $type;
@@ -82,10 +94,11 @@ class StockService
         $movement->setIngredient($ingredient);
         $movement->setUser($user);
         $movement->setOrderItem($orderItem);
+        $movement->setPurchaseItem($purchaseItem);
         $movement->setType($type);
         $movement->setQuantity($this->unitConverter->formatDecimal($signedQuantity, 4));
         $movement->setUnit($ingredient->getBaseUnit());
-        $movement->setUnitCost($ingredient->getAvgUnitCost());
+        $movement->setUnitCost($unitCost ?? $ingredient->getAvgUnitCost());
         $movement->setReason($reason);
         $movement->setComment($comment);
 
