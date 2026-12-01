@@ -22,3 +22,9 @@
 - **CostCalculator**: dish cost computed from CMUP via `RecipeExpander` (base-unit expansion, nested preparations included) using bcmath only (no float). Cost and gross margin are DECIMAL-scale-4 strings; margin % is scale-2. A dish without recipe is rejected (BR-01).
 - **AvailabilityService**: `isDishAvailable(dish, committedQuantities)` subtracts committed open-order quantities (keyed by ingredient name, base unit) from current stock; insufficient remaining stock makes the dish unavailable (BR-04). Recursive preparation expansion is delegated to `RecipeExpander`.
 - **M3a step 1**: CostCalculator + AvailabilityService delivered with unit tests; full suite green (32 tests / 86 assertions).
+
+## 2026-12-01 - M3a stock core - StockService
+
+- **StockService**: single stock mutator. `consume()` creates a signed `StockMovement` (CONSUMPTION), updates the `Ingredient.currentStock` cache, pessimistic lock (`Doctrine\DBAL\LockMode::PESSIMISTIC_WRITE`) and runs in one transaction (`beginTransaction`/`commit`/`rollback`).
+- **Negative stock (BR-08)**: consumption/loss amounts above current stock are refused with a `RuntimeException` before any mutation.
+- **Service visibility**: `App\Service\StockService` registered `public: true` so the container can be used directly in integration tests.

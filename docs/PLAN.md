@@ -140,15 +140,15 @@
 ### M3a - Stock core (`feat/m3a-stock-core`, 1.5h)
 
 **Deliverables**
-- [ ] `CostCalculator`: dish cost from CMUP, gross margin, margin % (7.3); no float.
-- [ ] `AvailabilityService`: current stock minus committed open-order quantities, recursive through preparations (BR-04, 7.3).
-- [ ] `StockService` (only stock mutator): create signed `StockMovement`, update `Ingredient.currentStock` cache, pessimistic lock, DB transaction; prevent negative stock (BR-08, BR-09).
+- [x] `CostCalculator`: dish cost from CMUP, gross margin, margin % (7.3); no float.
+- [x] `AvailabilityService`: current stock minus committed open-order quantities, recursive through preparations (BR-04, 7.3).
+- [x] `StockService` (only stock mutator): create signed `StockMovement`, update `Ingredient.currentStock` cache, pessimistic lock, DB transaction; prevent negative stock (BR-08, BR-09).
 
 **BR-xx covered**: BR-03/15 already in M1; BR-04, BR-08, BR-09.
 
 **Tests**
-- [ ] Unit: dish cost, margin, availability.
-- [ ] Integration: StockService creates movement, updates cache, refuses negative stock.
+- [x] Unit: dish cost, margin, availability.
+- [x] Integration: StockService creates movement, updates cache, refuses negative stock.
 
 **Commit checkpoints**
 - `feat: add cost calculator and availability service`
