@@ -191,14 +191,17 @@
 
 **Deliverables**
 - [x] Purchase reception: DRAFT>ORDERED>RECEIVED (+CANCELLED before reception). Reception creates PURCHASE movements, updates CMUP `newCost = (stock*cost + qty*price)/(stock+qty)`, immutable after RECEIVED (BR-11, BR-13, BR-21).
-- [ ] Inventory validation: OPEN>VALIDATED, theoretical qty snapshot at open, ADJUSTMENT per non-zero variance, immutable after VALIDATED (BR-10, BR-21).
+**Delivered in step 2**
+- [x] `InventoryWorkflow` + `InventoryService`: OPEN>VALIDATED, theoretical snapshot at open, signed ADJUSTMENT per non-zero variance in one transaction, immutable after VALIDATED (BR-10, BR-21); `StockService::adjust`, BR-08 on resulting stock.
+
+- [x] Inventory validation: OPEN>VALIDATED, theoretical qty snapshot at open, ADJUSTMENT per non-zero variance, immutable after VALIDATED (BR-10, BR-21).
 - [ ] Loss recording: LOSS movement with mandatory reason/user/comment optional; kitchen restricted to KITCHEN_ERROR (BR-19).
 
 **BR-xx covered**: BR-10, BR-11, BR-13, BR-19, BR-21.
 
 **Tests**
 - [x] Integration: purchase reception + CMUP; received purchase immutable.
-- [ ] Integration: inventory validation + adjustment; validated inventory immutable.
+- [x] Integration: inventory validation + adjustment; validated inventory immutable.
 - [ ] Integration: loss recording with reason/user; KITCHEN_ERROR role constraint covered in M4 security tests.
 
 **Commit checkpoints**
