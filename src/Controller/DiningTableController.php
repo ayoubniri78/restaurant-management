@@ -16,10 +16,21 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_GERANT')]
 class DiningTableController extends AbstractController
 {
+    use PaginationTrait;
+
     #[Route('', name: 'app_dining_table_index', methods: ['GET'])]
-    public function index(DiningTableRepository $repository): Response
+    public function index(Request $request, DiningTableRepository $repository): Response
     {
-        return $this->render('dining_table/index.html.twig', ['tables' => $repository->findBy([], ['number' => 'ASC'])]);
+        $pagination = $this->paginate(
+            $repository->createQueryBuilder('t')->orderBy('t.number', 'ASC'),
+            $request,
+        );
+
+        return $this->render('dining_table/index.html.twig', [
+            'tables' => $pagination['items'],
+            'page' => $pagination['page'],
+            'pages' => $pagination['pages'],
+        ]);
     }
 
     #[Route('/new', name: 'app_dining_table_new', methods: ['GET', 'POST'])]

@@ -7,4 +7,5 @@
 <form method="post" action="{{ path('app_preparation_delete',{id:p.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer cette préparation ?');"><input type="hidden" name="_token" value="{{ csrf_token('delete'~p.id) }}"><button class="btn btn-sm btn-outline-danger">Supprimer</button></form></td></tr>
 {% else %}<tr><td colspan="4" class="text-muted">Aucune préparation.</td></tr>{% endfor %}
 </tbody></table>
+{{ include('_pagination.html.twig') }}
 {% endblock %}

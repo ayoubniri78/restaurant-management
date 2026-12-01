@@ -32,6 +32,26 @@ class BackofficeSmokeTest extends WebTestCase
         $this->assertSelectorExists('.alert-success');
     }
 
+    public function testCategoryListIsPaginated(): void
+    {
+        $client = static::createClient();
+        $container = static::getContainer();
+        $em = $container->get(EntityManagerInterface::class);
+
+        for ($i = 1; $i <= 15; $i++) {
+            $em->persist((new Category())->setName('Pagination Cat ' . uniqid() . ' ' . $i)->setPosition(100 + $i));
+        }
+        $em->flush();
+
+        $client->loginUser($container->get(UserRepository::class)->findOneBy(['email' => 'gerant@restaurant.test']));
+        $client->request('GET', '/categories?page=2');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('nav[aria-label="Pagination"]');
+        $this->assertSelectorTextContains('nav[aria-label="Pagination"] p', 'Page 2 /');
+        $this->assertCount(10, $client->getCrawler()->filter('table tbody tr'));
+    }
+
     public function testPreparationCycleIsRejected(): void
     {
         $client = static::createClient();

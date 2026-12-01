@@ -7,4 +7,5 @@
 <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ path('app_dish_edit',{id:d.id}) }}">Modifier</a>
 <form method="post" action="{{ path('app_dish_delete',{id:d.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer/désactiver ce plat ?');"><input type="hidden" name="_token" value="{{ csrf_token('delete'~d.id) }}"><button class="btn btn-sm btn-outline-danger">Supprimer</button></form></td>
 </tr>{% else %}<tr><td colspan="6" class="text-muted">Aucun plat.</td></tr>{% endfor %}</tbody></table>
+{{ include('_pagination.html.twig') }}
 {% endblock %}

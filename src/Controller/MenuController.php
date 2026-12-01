@@ -20,10 +20,21 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_GERANT')]
 class MenuController extends AbstractController
 {
+    use PaginationTrait;
+
     #[Route('', name: 'app_menu_index', methods: ['GET'])]
-    public function index(MenuRepository $repository): Response
+    public function index(Request $request, MenuRepository $repository): Response
     {
-        return $this->render('menu/index.html.twig', ['menus' => $repository->findBy([], ['name' => 'ASC'])]);
+        $pagination = $this->paginate(
+            $repository->createQueryBuilder('m')->orderBy('m.name', 'ASC'),
+            $request,
+        );
+
+        return $this->render('menu/index.html.twig', [
+            'menus' => $pagination['items'],
+            'page' => $pagination['page'],
+            'pages' => $pagination['pages'],
+        ]);
     }
 
     #[Route('/new', name: 'app_menu_new', methods: ['GET', 'POST'])]

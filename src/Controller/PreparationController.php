@@ -19,10 +19,21 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_GERANT')]
 class PreparationController extends AbstractController
 {
+    use PaginationTrait;
+
     #[Route('', name: 'app_preparation_index', methods: ['GET'])]
-    public function index(PreparationRepository $repository): Response
+    public function index(Request $request, PreparationRepository $repository): Response
     {
-        return $this->render('preparation/index.html.twig', ['preparations' => $repository->findBy([], ['name' => 'ASC'])]);
+        $pagination = $this->paginate(
+            $repository->createQueryBuilder('p')->orderBy('p.name', 'ASC'),
+            $request,
+        );
+
+        return $this->render('preparation/index.html.twig', [
+            'preparations' => $pagination['items'],
+            'page' => $pagination['page'],
+            'pages' => $pagination['pages'],
+        ]);
     }
 
     #[Route('/new', name: 'app_preparation_new', methods: ['GET', 'POST'])]

@@ -18,10 +18,21 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_GERANT')]
 class SupplierController extends AbstractController
 {
+    use PaginationTrait;
+
     #[Route('', name: 'app_supplier_index', methods: ['GET'])]
-    public function index(SupplierRepository $repository): Response
+    public function index(Request $request, SupplierRepository $repository): Response
     {
-        return $this->render('supplier/index.html.twig', ['suppliers' => $repository->findBy([], ['name' => 'ASC'])]);
+        $pagination = $this->paginate(
+            $repository->createQueryBuilder('s')->orderBy('s.name', 'ASC'),
+            $request,
+        );
+
+        return $this->render('supplier/index.html.twig', [
+            'suppliers' => $pagination['items'],
+            'page' => $pagination['page'],
+            'pages' => $pagination['pages'],
+        ]);
     }
 
     #[Route('/new', name: 'app_supplier_new', methods: ['GET', 'POST'])]

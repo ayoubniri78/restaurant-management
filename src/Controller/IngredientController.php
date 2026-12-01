@@ -16,10 +16,21 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_GERANT')]
 class IngredientController extends AbstractController
 {
+    use PaginationTrait;
+
     #[Route('', name: 'app_ingredient_index', methods: ['GET'])]
-    public function index(IngredientRepository $repository): Response
+    public function index(Request $request, IngredientRepository $repository): Response
     {
-        return $this->render('ingredient/index.html.twig', ['ingredients' => $repository->findBy([], ['name' => 'ASC'])]);
+        $pagination = $this->paginate(
+            $repository->createQueryBuilder('i')->orderBy('i.name', 'ASC'),
+            $request,
+        );
+
+        return $this->render('ingredient/index.html.twig', [
+            'ingredients' => $pagination['items'],
+            'page' => $pagination['page'],
+            'pages' => $pagination['pages'],
+        ]);
     }
 
     #[Route('/new', name: 'app_ingredient_new', methods: ['GET', 'POST'])]

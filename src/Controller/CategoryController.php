@@ -16,11 +16,22 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_GERANT')]
 class CategoryController extends AbstractController
 {
+    use PaginationTrait;
+
     #[Route('', name: 'app_category_index', methods: ['GET'])]
-    public function index(CategoryRepository $categoryRepository): Response
+    public function index(Request $request, CategoryRepository $categoryRepository): Response
     {
+        $pagination = $this->paginate(
+            $categoryRepository->createQueryBuilder('c')
+                ->orderBy('c.position', 'ASC')
+                ->addOrderBy('c.name', 'ASC'),
+            $request,
+        );
+
         return $this->render('category/index.html.twig', [
-            'categories' => $categoryRepository->findBy([], ['position' => 'ASC', 'name' => 'ASC']),
+            'categories' => $pagination['items'],
+            'page' => $pagination['page'],
+            'pages' => $pagination['pages'],
         ]);
     }
 

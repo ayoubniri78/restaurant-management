@@ -20,10 +20,21 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_GERANT')]
 class DishController extends AbstractController
 {
+    use PaginationTrait;
+
     #[Route('', name: 'app_dish_index', methods: ['GET'])]
-    public function index(DishRepository $repository): Response
+    public function index(Request $request, DishRepository $repository): Response
     {
-        return $this->render('dish/index.html.twig', ['dishes' => $repository->findBy([], ['name' => 'ASC'])]);
+        $pagination = $this->paginate(
+            $repository->createQueryBuilder('d')->orderBy('d.name', 'ASC'),
+            $request,
+        );
+
+        return $this->render('dish/index.html.twig', [
+            'dishes' => $pagination['items'],
+            'page' => $pagination['page'],
+            'pages' => $pagination['pages'],
+        ]);
     }
 
     #[Route('/new', name: 'app_dish_new', methods: ['GET', 'POST'])]
