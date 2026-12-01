@@ -157,30 +157,30 @@
 
 ### M3b - Order workflow (`feat/m3b-order-workflow`, 2.0h)
 
-**Delivered in step 1**
+**Delivered**
 - [x] `OrderWorkflow`: status transitions, derived order status (BR-22); cancel guards; active-status helper (BR-16).
-
-**Delivered in step 2**
-- [x] Order creation (`OrderService::createDraftOrder` BR-16), dish/menu item add (BR-02, BR-14), confirm (BR-17/BR-22/BR-12) incl. transaction + pessimistic locks.
-
-**Delivered in step 3**
-- [x] Serve flow: `OrderService::serveItem` consumes stock (BR-05/BR-06/BR-18), cancelled items refused (BR-22), double serve refused (BR-06).
+- [x] Order creation + menu item add + confirm (BR-16/BR-02/BR-14, BR-17/BR-22/BR-12) incl. transaction + pessimistic locks.
+- [x] Serve flow: consume stock (BR-05/BR-06/BR-18), cancelled items refused (BR-22), double serve refused (BR-06).
 
 **Deliverables**
-- [ ] Confirm: re-check availability under lock; any unavailable item blocks confirmation (BR-17); freeze `price_snapshot` at confirmation (BR-12).
-- [ ] Menu ordering: parent menu OrderItem + child dish OrderItems; child items have `price_snapshot = 0`; menu choices validated against MenuSectionOptions (BR-14).
-- [ ] Serve flow: aggregate ingredient consumption per order item, lock OrderItem, set `consumedAt` once, create CONSUMPTION movements, unique (orderItem,ingredient) guard, `cost_snapshot` from consumed movement unit costs (BR-05, BR-06, BR-07, BR-18).
-- [ ] Cancelled items never consume stock (BR-07); order/item cancel only before SERVED (BR-22).
+- [x] `OrderWorkflow`: status transitions, derived order status (BR-22); one active order per table (BR-16).
+- [x] Confirm: re-check availability under lock; any unavailable item blocks confirmation (BR-17); freeze `price_snapshot` at confirmation (BR-12).
+- [x] Menu ordering: parent menu OrderItem + child dish OrderItems; child items have `price_snapshot = 0`; menu choices validated against MenuSectionOptions (BR-14).
+- [x] Serve flow: aggregate ingredient consumption per order item, lock OrderItem, set `consumedAt` once, create CONSUMPTION movements, unique (orderItem,ingredient) guard, `cost_snapshot` from consumed movement unit costs (BR-05, BR-06, BR-07, BR-18).
+- [x] Cancelled items never consume stock (BR-07); order/item cancel only before SERVED (BR-22).
 
-**BR-xx covered**: BR-01, BR-04, BR-05, BR-06, BR-07, BR-12, BR-14, BR-16, BR-17, BR-18, BR-22.
+**BR-xx covered**: BR-01, BR-02, BR-04, BR-05, BR-06, BR-07, BR-12, BR-14, BR-16, BR-17, BR-18, BR-22.
 
 **Tests**
-- [ ] Integration: create/confirm/serve order; stock consumption; no double consumption; no negative stock; cancelled items consume nothing.
-- [ ] Edge: confirm refuses unavailable item (BR-17); serve refused/idempotent on consumedAt (BR-06); one active order per table (BR-16).
-- [ ] Menu: BR-14 invalid choice rejected; child items created with `price_snapshot = 0`; confirmation freezes menu/dish snapshots (BR-12).
+- [x] Unit: order lifecycle transitions, derived status, cancel guards.
+- [x] Integration: create/confirm/menu/serve orders; stock consumption; no double consumption; no negative stock; cancelled items consume nothing.
+- [x] Edge: confirm refuses unavailable item (BR-17); serve refused/idempotent on consumedAt (BR-06); one active order per table (BR-16).
+- [x] Menu: BR-14 invalid choice rejected; child items created with `price_snapshot = 0`; confirmation freezes menu/dish snapshots (BR-12).
 
 **Commit checkpoints**
-- `feat: add order workflow confirm and menu child items`
+- `feat: add order workflow status transitions and derived status`
+- `feat: add order creation and confirmation with availability check`
+- `fix: run order confirmation in transaction with pessimistic ingredient locks`
 - `feat: add serve flow with consumption snapshots and locks`
 - `test: cover order lifecycle menu and consumption rules`
 
