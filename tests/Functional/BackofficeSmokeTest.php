@@ -32,6 +32,47 @@ class BackofficeSmokeTest extends WebTestCase
         $this->assertSelectorExists('.alert-success');
     }
 
+    public function testGerantCanCreateDish(): void
+    {
+        $client = static::createClient();
+        $client->loginUser(static::getContainer()->get(UserRepository::class)->findOneBy(['email' => 'gerant@restaurant.test']));
+
+        $crawler = $client->request('GET', '/dishes/new');
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Enregistrer')->form([
+            'dish[name]' => 'Test Dish ' . uniqid(),
+            'dish[price]' => '42.5000',
+            'dish[active]' => '1',
+        ]);
+        $client->submit($form);
+        $this->assertResponseRedirects();
+        $client->followRedirect();
+        $this->assertSelectorExists('.alert-success');
+    }
+
+    public function testGerantCanCreateIngredient(): void
+    {
+        $client = static::createClient();
+        $client->loginUser(static::getContainer()->get(UserRepository::class)->findOneBy(['email' => 'gerant@restaurant.test']));
+
+        $crawler = $client->request('GET', '/ingredients/new');
+        $this->assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Enregistrer')->form([
+            'ingredient[name]' => 'Test Ingredient ' . uniqid(),
+            'ingredient[baseUnit]' => 'G',
+            'ingredient[currentStock]' => '1000',
+            'ingredient[minStock]' => '100',
+            'ingredient[avgUnitCost]' => '0.0100',
+            'ingredient[active]' => '1',
+        ]);
+        $client->submit($form);
+        $this->assertResponseRedirects('/ingredients');
+        $client->followRedirect();
+        $this->assertSelectorExists('.alert-success');
+    }
+
     public function testCategoryListIsPaginated(): void
     {
         $client = static::createClient();
