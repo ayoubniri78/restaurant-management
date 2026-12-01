@@ -105,19 +105,21 @@
 
 **Goal**: Manager can manage reference data; all users can log in; routes protected.
 
+**Status**: completed on 2026-12-01. Users CRUD remains deferred (optional per plan).
+
 **Deliverables**
-- [ ] Symfony Security: User implements UserInterface, password hasher, form login, logout, CSRF, role hierarchy `ROLE_GERANT > ROLE_SERVEUR, ROLE_CUISINE`.
-- [ ] `access_control` rules per PRD §3 matrix.
-- [ ] Maker CRUD adapted for: Categories, Dishes, Menus/MenuSections/MenuSectionOptions, Ingredients, Preparations, Suppliers/SupplierIngredients, Tables. Users CRUD last, optional if time is tight.
-- [ ] Dish/Preparation recipe lines edited via a simple **"add line" form on the detail/edit page** (no dynamic JS collection). Use `RecipeExpander` for BR-15 cycle check on save.
-- [ ] Basic Twig layout with Bootstrap 5 CDN/AssetMapper, French labels, flash messages.
-- [ ] Pagination on list screens.
+- [x] Symfony Security: User implements UserInterface, password hasher, form login, logout, CSRF, role hierarchy `ROLE_GERANT > ROLE_SERVEUR, ROLE_CUISINE`.
+- [x] `access_control` rules per PRD §3 matrix.
+- [x] Maker CRUD adapted for: Categories, Dishes, Menus/MenuSections/MenuSectionOptions, Ingredients, Preparations, Suppliers/SupplierIngredients, Tables. Users CRUD deferred (optional).
+- [x] Dish/Preparation recipe lines edited via a simple **"add line" form on the detail/edit page** (no dynamic JS collection). Use `RecipeExpander` for BR-15 cycle check on save.
+- [x] Basic Twig layout with Bootstrap 5 CDN/AssetMapper, French labels, flash messages.
+- [x] Pagination on list screens.
 
 **BR-xx covered**: BR-01 (dish cannot be sold without recipe - UI/service guard, final check in M3), BR-02/BR-03 (form validation), BR-14 (menu section options managed), BR-15 (cycle check on save via RecipeExpander), access matrix from PRD §3.
 
 **Tests to write**
-- [ ] Security/WebTestCase: login page works; each role can/cannot access representative routes (PRD §3).
-- [ ] Functional smoke: GERANT can create category/dish/ingredient; adding cyclic preparation line is rejected.
+- [x] Security/WebTestCase: login page works; each role can/cannot access representative routes (PRD §3).
+- [x] Functional smoke: GERANT can create category/dish/ingredient; adding cyclic preparation line is rejected.
 
 **Estimated time**: 3.0h.
 

@@ -4,8 +4,10 @@ Symfony 7.4 restaurant management app (menu, recipes, orders, kitchen, stock, pu
 
 ## Scope / Status
 
-- **M0 (local setup)**: in progress.
-- **M1+**: planned per `docs/PLAN.md`.
+- **M0 (local setup)**: done.
+- **M1 (domain model, migration, fixtures, converters)**: done.
+- **M2 (back-office CRUD + auth/roles)**: done.
+- **M3+**: planned per `docs/PLAN.md`.
 
 ## Stack
 
@@ -14,7 +16,7 @@ Symfony 7.4 restaurant management app (menu, recipes, orders, kitchen, stock, pu
 - Twig + Bootstrap 5 (no Node build)
 - PHPUnit, DoctrineFixturesBundle
 
-## Local setup (M0, no Docker)
+## Local setup (M0-M2, no Docker)
 
 Docker is deferred to M5. Current setup is local.
 
@@ -52,6 +54,14 @@ DATABASE_URL="mysql://USER:PASSWORD@127.0.0.1:3306/restaurant_management?serverV
 ```bash
 php bin/phpunit
 ```
+
+Demo accounts (after `php bin/console doctrine:fixtures:load -n`):
+
+| Role | Email | Password |
+|---|---|---|
+| Gérant | `gerant@restaurant.test` | `gerant123` |
+| Serveur | `serveur@restaurant.test` | `serveur123` |
+| Cuisine | `cuisine@restaurant.test` | `cuisine123` |
 
 ## Project docs
 
