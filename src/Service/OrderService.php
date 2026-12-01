@@ -4,6 +4,7 @@ namespace App\Service;
 
 use App\Entity\CustomerOrder;
 use App\Entity\Dish;
+use App\Entity\Ingredient;
 use App\Entity\Menu;
 use App\Entity\OrderItem;
 use App\Entity\DiningTable;
@@ -11,6 +12,7 @@ use App\Entity\User;
 use App\Enum\OrderItemStatus;
 use App\Enum\OrderStatus;
 use App\Repository\CustomerOrderRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 
 class OrderService
@@ -57,6 +59,7 @@ class OrderService
         $item->setQuantity($quantity);
         $item->setStatus(OrderItemStatus::PENDING);
         $order->addItem($item);
+        $this->entityManager->persist($item);
 
         return $item;
     }
@@ -95,7 +98,10 @@ class OrderService
             $child->setStatus(OrderItemStatus::PENDING);
             $child->setPriceSnapshot('0.0000');
             $order->addItem($child);
+            $this->entityManager->persist($child);
         }
+
+        $this->entityManager->persist($parent);
 
         return $parent;
     }
@@ -109,21 +115,28 @@ class OrderService
             throw new \RuntimeException('Order cannot be confirmed from status ' . $order->getStatus()->value . ' (BR-22).');
         }
 
-        $this->assertAffordable($order);
+        $this->entityManager->beginTransaction();
+        try {
+            $this->assertAffordable($order);
 
-        foreach ($order->getItems() as $item) {
-            if ($item->getStatus() === OrderItemStatus::CANCELLED) {
-                continue;
+            foreach ($order->getItems() as $item) {
+                if ($item->getStatus() === OrderItemStatus::CANCELLED) {
+                    continue;
+                }
+                if ($item->getDish() !== null) {
+                    $item->setPriceSnapshot($item->getDish()->getPrice());
+                } elseif ($item->getMenu() !== null) {
+                    $item->setPriceSnapshot($item->getMenu()->getPrice());
+                }
             }
-            if ($item->getDish() !== null) {
-                $item->setPriceSnapshot($item->getDish()->getPrice());
-            } elseif ($item->getMenu() !== null) {
-                $item->setPriceSnapshot($item->getMenu()->getPrice());
-            }
+
+            $order->setStatus(OrderStatus::CONFIRMED);
+            $order->setConfirmedAt(new \DateTimeImmutable());
+            $this->entityManager->commit();
+        } catch (\Throwable $e) {
+            $this->entityManager->rollback();
+            throw $e;
         }
-
-        $order->setStatus(OrderStatus::CONFIRMED);
-        $order->setConfirmedAt(new \DateTimeImmutable());
     }
 
     private function isDishAllowedInMenu(Menu $menu, Dish $dish): bool
@@ -141,6 +154,10 @@ class OrderService
 
     private function assertAffordable(CustomerOrder $order): void
     {
+        foreach ($this->collectIngredients($order) as $ingredient) {
+            $this->entityManager->lock($ingredient, LockMode::PESSIMISTIC_WRITE);
+        }
+
         $committed = $this->committedQuantitiesFromOpenOrders($order);
 
         foreach ($order->getItems() as $item) {
@@ -151,6 +168,25 @@ class OrderService
                 throw new \RuntimeException('Order cannot be confirmed: some dishes are unavailable (BR-17).');
             }
         }
+    }
+
+    /**
+     * @return Ingredient[]
+     */
+    private function collectIngredients(CustomerOrder $order): array
+    {
+        $ingredients = [];
+        foreach ($order->getItems() as $item) {
+            if ($item->getStatus() === OrderItemStatus::CANCELLED || $item->getDish() === null) {
+                continue;
+            }
+            foreach ($this->recipeExpander->expandDish($item->getDish()) as $requirement) {
+                $ingredient = $requirement['ingredient'];
+                $ingredients[$ingredient->getId() ?? spl_object_id($ingredient)] = $ingredient;
+            }
+        }
+
+        return array_values($ingredients);
     }
 
     /**
