@@ -57,3 +57,10 @@
 - **StockService::receive**: PURCHASE movement; does NOT open its own transaction — caller (`PurchaseService::receivePurchase`) owns the single transaction so stock + status are atomic (still pessimistic-locks the ingredient). Added `purchaseItem` link on the movement. No stock-negative check for increases.
 - **CMUP ambiguity (simplest reading)**: PRD formula `newCost = (stock*cost + qty*price)/(stock+qty)`. `qty` is converted to base unit; `price` (PurchaseItem.unitPrice) is taken per the PRD literal formula in that same base-unit quantity — no extra price-per-unit conversion. Holds exactly when purchase unit == base unit. Flag for review.
 - **Tests**: `PurchaseWorkflowTest` (lifecycle/cancel); `PurchaseServiceTest` uses an isolated fresh ingredient (no shared-fixture pollution) verifying BR-13 timing, PURCHASE movement, stock + CMUP, BR-21 replay refusal. Full suite OK.
+
+## 2026-12-02 - M3c inventory - Inventory validation (step 2)
+
+- **InventoryWorkflow**: OPEN > VALIDATED only; validated inventory immutable (BR-21).
+- **InventoryService**: `openInventory` creates OPEN inventory and snapshots `theoreticalQty = currentStock` for every active ingredient; `setCountedQty` only while OPEN; `validateInventory` in ONE transaction computes `variance = counted - theoretical`, creates signed ADJUSTMENT movement per non-zero variance (BR-09/BR-10, linked to inventoryItem), marks VALIDATED + `validatedAt`. Uncounted lines (countedQty NULL) and zero-variance lines produce no movement.
+- **StockService::adjust**: signed ADJUSTMENT; `apply` extended with `inventoryItem`; BR-08 generalized (stock can never go negative, checked on resulting stock, not just CONSUMPTION/LOSS).
+- **Ambiguity (simplest)**: only counted lines are adjusted; uncounted lines are skipped. Uncounted != counted-zero. Flag for review.
