@@ -163,6 +163,9 @@
 **Delivered in step 2**
 - [x] Order creation (`OrderService::createDraftOrder` BR-16), dish/menu item add (BR-02, BR-14), confirm (BR-17/BR-22/BR-12) incl. transaction + pessimistic locks.
 
+**Delivered in step 3**
+- [x] Serve flow: `OrderService::serveItem` consumes stock (BR-05/BR-06/BR-18), cancelled items refused (BR-22), double serve refused (BR-06).
+
 **Deliverables**
 - [ ] Confirm: re-check availability under lock; any unavailable item blocks confirmation (BR-17); freeze `price_snapshot` at confirmation (BR-12).
 - [ ] Menu ordering: parent menu OrderItem + child dish OrderItems; child items have `price_snapshot = 0`; menu choices validated against MenuSectionOptions (BR-14).

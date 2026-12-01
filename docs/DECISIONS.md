@@ -45,3 +45,7 @@
 
 - **OrderService**: orchestrates the order workflow. `createDraftOrder` enforces BR-16 (one active order per table). `addDishItemToOrder` validates positive quantity (BR-02). `addMenuToOrder` validates menu choices against MenuSectionOptions (BR-14), creates parent menu item (menu price) + child dish items (price `0.0000`).
 - **OrderService::confirmOrder**: runs inside one DB transaction; pessimistically locks involved ingredients (`LockMode::PESSIMISTIC_WRITE`) then re-checks availability (BR-17) before freezing price snapshots and moving DRAFT → CONFIRMED (BR-22, BR-12).
+
+## 2026-12-01 - M3b order workflow - OrderService serve step
+
+- **OrderService::serveItem**: refuses cancelled items (BR-22) and already consumed items (BR-06); consumes stock via `StockService::consumeForOrder` (single transaction, pessimistic ingredient lock, BR-08) with requirements scaled by item quantity; snapshots cost from consumed movement unit costs (BR-18); sets `consumedAt`/`servedAt` and item status → SERVED.
