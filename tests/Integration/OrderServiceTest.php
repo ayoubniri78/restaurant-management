@@ -101,7 +101,7 @@ class OrderServiceTest extends KernelTestCase
         self::assertNotNull($poulet);
 
         $order = $this->orderService->createDraftOrder($table, $waiter);
-        $item = $this->orderService->addDishItemToOrder($order, $dish, 1);
+        $this->orderService->addDishItemToOrder($order, $dish, 1);
 
         // Consume most of the chicken stock so the dish becomes unavailable.
         $this->stockService->consume($poulet, '7950', $waiter);
@@ -152,5 +152,72 @@ class OrderServiceTest extends KernelTestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('BR-14');
         $this->orderService->addMenuToOrder($order, $menu, [$pizza]);
+    }
+
+    public function testServeItemConsumesStockSnapshotsCostAndMarksServed(): void
+    {
+        $table = $this->diningTableRepository->findOneBy(['number' => 7]);
+        $waiter = $this->userRepository->findOneBy(['email' => 'gerant@restaurant.test']);
+        $dish = $this->dishRepository->findOneBy(['name' => 'Tiramisu']);
+        $creme = $this->ingredientRepository->findOneBy(['name' => 'Crème']);
+        self::assertNotNull($table);
+        self::assertNotNull($waiter);
+        self::assertNotNull($dish);
+        self::assertNotNull($creme);
+
+        $order = $this->orderService->createDraftOrder($table, $waiter);
+        $item = $this->orderService->addDishItemToOrder($order, $dish, 1);
+        $this->orderService->confirmOrder($order);
+        $item->setStatus(OrderItemStatus::IN_PREPARATION);
+        $item->setStatus(OrderItemStatus::READY);
+
+        $this->orderService->serveItem($item, $waiter);
+
+        self::assertSame(OrderItemStatus::SERVED, $item->getStatus());
+        self::assertNotNull($item->getConsumedAt());
+        self::assertNotNull($item->getServedAt());
+        self::assertSame('1.9450', $item->getCostSnapshot());
+
+        self::assertSame('3880.0000', $creme->getCurrentStock());
+    }
+
+    public function testServeItemTwiceIsRefused(): void
+    {
+        $table = $this->diningTableRepository->findOneBy(['number' => 8]);
+        $waiter = $this->userRepository->findOneBy(['email' => 'gerant@restaurant.test']);
+        $dish = $this->dishRepository->findOneBy(['name' => 'Tiramisu']);
+        self::assertNotNull($table);
+        self::assertNotNull($waiter);
+        self::assertNotNull($dish);
+
+        $order = $this->orderService->createDraftOrder($table, $waiter);
+        $item = $this->orderService->addDishItemToOrder($order, $dish, 1);
+        $this->orderService->confirmOrder($order);
+        $item->setStatus(OrderItemStatus::IN_PREPARATION);
+        $item->setStatus(OrderItemStatus::READY);
+        $this->orderService->serveItem($item, $waiter);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('BR-06');
+        $this->orderService->serveItem($item, $waiter);
+    }
+
+    public function testServeItemOfCancelledOrderItemIsRefused(): void
+    {
+        $table = $this->diningTableRepository->findOneBy(['number' => 9]);
+        $waiter = $this->userRepository->findOneBy(['email' => 'gerant@restaurant.test']);
+        $dish = $this->dishRepository->findOneBy(['name' => 'Tiramisu']);
+        self::assertNotNull($table);
+        self::assertNotNull($waiter);
+        self::assertNotNull($dish);
+
+        $order = $this->orderService->createDraftOrder($table, $waiter);
+        $item = $this->orderService->addDishItemToOrder($order, $dish, 1);
+        $this->orderService->confirmOrder($order);
+        $item->setStatus(OrderItemStatus::CANCELLED);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('BR-22');
+        $this->orderService->serveItem($item, $waiter);
     }
 }

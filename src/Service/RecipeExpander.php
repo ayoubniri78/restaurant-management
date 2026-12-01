@@ -17,11 +17,11 @@ class RecipeExpander
      * Expand a dish recipe into base-unit ingredient quantities.
      * @return array<int, array{ingredient: \App\Entity\Ingredient, quantity: string, unit: UnitOfMeasure}>
      */
-    public function expandDish(Dish $dish): array
+    public function expandDish(Dish $dish, string $multiplier = '1'): array
     {
         $result = [];
         foreach ($dish->getRecipeItems() as $item) {
-            $this->expandRecipeItem($item, '1', $result, ['dish:' . ($dish->getId() ?? spl_object_id($dish))]);
+            $this->expandRecipeItem($item, $multiplier, $result, ['dish:' . ($dish->getId() ?? spl_object_id($dish))]);
         }
         return $this->formatResult($result);
     }

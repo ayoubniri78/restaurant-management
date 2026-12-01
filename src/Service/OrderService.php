@@ -23,6 +23,8 @@ class OrderService
         private readonly OrderWorkflow $orderWorkflow,
         private readonly AvailabilityService $availabilityService,
         private readonly RecipeExpander $recipeExpander,
+        private readonly StockService $stockService,
+        private readonly UnitConverter $unitConverter,
     ) {
     }
 
@@ -137,6 +139,43 @@ class OrderService
             $this->entityManager->rollback();
             throw $e;
         }
+    }
+
+    /**
+     * BR-05/BR-06/BR-18: serve an order item, consume stock once, snapshot the cost, mark it served.
+     */
+    public function serveItem(OrderItem $orderItem, User $user): void
+    {
+        if ($orderItem->getConsumedAt() !== null) {
+            throw new \RuntimeException('Order item already consumed stock (BR-06).');
+        }
+        if (!($this->orderWorkflow->isValidItemTransition($orderItem->getStatus(), OrderItemStatus::SERVED))) {
+            throw new \RuntimeException('Order item cannot be served from status ' . $orderItem->getStatus()->value . ' (BR-22).');
+        }
+        if ($orderItem->getDish() === null) {
+            throw new \RuntimeException('Order item must reference a dish to be served (BR-14).');
+        }
+
+        $dish = $orderItem->getDish();
+        $requirements = [];
+        foreach ($this->recipeExpander->expandDish($dish, (string) $orderItem->getQuantity()) as $requirement) {
+            $requirements[] = ['ingredient' => $requirement['ingredient'], 'quantity' => $requirement['quantity']];
+        }
+
+        // Stock consumption runs in one transaction with pessimistic ingredient locks (see StockService).
+        $movements = $this->stockService->consumeForOrder($orderItem, $requirements, $user);
+
+        $cost = '0';
+        foreach ($movements as $movement) {
+            $consumedQuantity = $this->unitConverter->isNegative($movement->getQuantity())
+                ? substr($movement->getQuantity(), 1)
+                : $movement->getQuantity();
+            $cost = bcadd($cost, bcmul($this->unitConverter->normalizeDecimal($consumedQuantity), $this->unitConverter->normalizeDecimal($movement->getUnitCost() ?? '0'), 8), 8);
+        }
+        $orderItem->setCostSnapshot($this->unitConverter->formatDecimal($cost, 4));
+        $orderItem->setConsumedAt(new \DateTimeImmutable());
+        $orderItem->setServedAt(new \DateTimeImmutable());
+        $orderItem->setStatus(OrderItemStatus::SERVED);
     }
 
     private function isDishAllowedInMenu(Menu $menu, Dish $dish): bool
