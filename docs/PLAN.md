@@ -157,8 +157,10 @@
 
 ### M3b - Order workflow (`feat/m3b-order-workflow`, 2.0h)
 
+**Delivered in step 1**
+- [x] `OrderWorkflow`: status transitions, derived order status (BR-22); cancel guards; active-status helper (BR-16).
+
 **Deliverables**
-- [ ] `OrderWorkflow`: status transitions, derived order status (BR-22); one active order per table (BR-16).
 - [ ] Confirm: re-check availability under lock; any unavailable item blocks confirmation (BR-17); freeze `price_snapshot` at confirmation (BR-12).
 - [ ] Menu ordering: parent menu OrderItem + child dish OrderItems; child items have `price_snapshot = 0`; menu choices validated against MenuSectionOptions (BR-14).
 - [ ] Serve flow: aggregate ingredient consumption per order item, lock OrderItem, set `consumedAt` once, create CONSUMPTION movements, unique (orderItem,ingredient) guard, `cost_snapshot` from consumed movement unit costs (BR-05, BR-06, BR-07, BR-18).

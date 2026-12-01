@@ -28,3 +28,15 @@
 - **StockService**: single stock mutator. `consume()` creates a signed `StockMovement` (CONSUMPTION), updates the `Ingredient.currentStock` cache, pessimistic lock (`Doctrine\DBAL\LockMode::PESSIMISTIC_WRITE`) and runs in one transaction (`beginTransaction`/`commit`/`rollback`).
 - **Negative stock (BR-08)**: consumption/loss amounts above current stock are refused with a `RuntimeException` before any mutation.
 - **Service visibility**: `App\Service\StockService` registered `public: true` so the container can be used directly in integration tests.
+
+## 2026-12-01 - M3b order workflow - OrderWorkflow
+
+- **OrderWorkflow**: status transition tables for orders (`DRAFT > CONFIRMED > IN_PREPARATION > READY > SERVED`, + `CANCELLED`) and items (`PENDING > IN_PREPARATION > READY > SERVED`, + `CANCELLED`); transitions must not skip lifecycle steps; `SERVED` and `CANCELLED` are terminal.
+- **Cancel guards (BR-22)**: an order/item can be cancelled only from a non-`SERVED` status; `SERVED`/`CANCELLED` are terminal.
+- **Active order (BR-16)**: `DRAFT`, `CONFIRMED`, `IN_PREPARATION`, `READY` are active statuses for a table; `SERVED`/`CANCELLED` are not.
+- **Derived status (BR-22)**: order status derived from item statuses — empty items → `DRAFT`; all cancelled → `CANCELLED`; all served → `SERVED`; any item in preparation → `IN_PREPARATION`; all remaining ready → `READY`; pending items → `CONFIRMED`; mixed active states → `READY`.
+- **PHP array keys**: transition maps are string-keyed (`enum->value`) because enum cases are not valid PHP array keys; services stay pure (no DB access yet).
+
+## 2026-12-01 - M3b order workflow - OrderWorkflow step 1
+
+- **Delivered**: `OrderWorkflow` service (transitions, derived status, cancel guards, active-status helper) with unit tests; full suite green (49 tests / 140 assertions).
