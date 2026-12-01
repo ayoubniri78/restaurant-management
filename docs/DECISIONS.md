@@ -16,3 +16,9 @@
 - **Recipe line editing**: simple server-side "add line" forms on dish/preparation detail pages, no JavaScript collection. BR-02/BR-03 validation and BR-15 cycle detection run before the line is committed.
 - **Access control**: route-level `access_control` covers the PRD §3 matrix for current and planned sections. Controller-level checks will refine action-level permissions in M4 (served/cancel/kitchen status).
 - **M2 verification**: full suite with 24 tests / 76 assertions, container and Twig lint OK. This closes the pagination, dish/ingredient smoke, representative role-matrix and documentation gaps found during the M2 review.
+
+## 2026-12-01 - M3a stock core
+
+- **CostCalculator**: dish cost computed from CMUP via `RecipeExpander` (base-unit expansion, nested preparations included) using bcmath only (no float). Cost and gross margin are DECIMAL-scale-4 strings; margin % is scale-2. A dish without recipe is rejected (BR-01).
+- **AvailabilityService**: `isDishAvailable(dish, committedQuantities)` subtracts committed open-order quantities (keyed by ingredient name, base unit) from current stock; insufficient remaining stock makes the dish unavailable (BR-04). Recursive preparation expansion is delegated to `RecipeExpander`.
+- **M3a step 1**: CostCalculator + AvailabilityService delivered with unit tests; full suite green (32 tests / 86 assertions).
