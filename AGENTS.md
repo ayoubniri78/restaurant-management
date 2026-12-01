@@ -26,12 +26,18 @@ Symfony 7.4, PHP >= 8.2, Doctrine ORM + Migrations, MySQL 8, Twig + Bootstrap 5 
 - Fixtures: `docker compose exec app php bin/console doctrine:fixtures:load -n`
 - Tests: `docker compose exec app php bin/phpunit`
 
-## Git rules (the history is graded)
+## Git workflow (the history is graded)
+- NEVER commit on `master`. The user creates one branch per milestone before the work starts
+  (`feat/m1-domain-model`, `feat/m3a-stock-core`, ...). Small work uses `fix/<topic>`, `test/<topic>`, `docs/<topic>`.
+- Before every commit run `git branch --show-current`. If it prints `master` or `main`: STOP, commit nothing,
+  and tell the user to create a branch.
 - Small, targeted commits with explicit messages (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
-- Commit as you go, after each working step.
+  Commit after each working step, never one big commit per milestone.
 - Code written by AI: add the trailer `Co-authored-by: OpenCode <noreply@opencode.ai>`.
-- NEVER squash, rebase, amend, `reset --hard` or force-push.
-- Never commit secrets, `.env`, API keys or personal data.
+- Do NOT merge into `master`, do NOT push to `master`. The user merges with `git merge --no-ff` after review.
+- If `master` moved and the branch needs it, ask the user to run `git merge master`. Never rebase.
+- NEVER squash, rebase, amend, `reset --hard`, force-push or delete branches.
+- Never commit secrets, `.env.local`, API keys or personal data.
 
 ## Workflow
 1. Plan briefly, then implement one small step.
