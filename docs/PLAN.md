@@ -160,6 +160,9 @@
 **Delivered in step 1**
 - [x] `OrderWorkflow`: status transitions, derived order status (BR-22); cancel guards; active-status helper (BR-16).
 
+**Delivered in step 2**
+- [x] Order creation (`OrderService::createDraftOrder` BR-16), dish/menu item add (BR-02, BR-14), confirm (BR-17/BR-22/BR-12) incl. transaction + pessimistic locks.
+
 **Deliverables**
 - [ ] Confirm: re-check availability under lock; any unavailable item blocks confirmation (BR-17); freeze `price_snapshot` at confirmation (BR-12).
 - [ ] Menu ordering: parent menu OrderItem + child dish OrderItems; child items have `price_snapshot = 0`; menu choices validated against MenuSectionOptions (BR-14).

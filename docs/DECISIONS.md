@@ -40,3 +40,8 @@
 ## 2026-12-01 - M3b order workflow - OrderWorkflow step 1
 
 - **Delivered**: `OrderWorkflow` service (transitions, derived status, cancel guards, active-status helper) with unit tests; full suite green (49 tests / 140 assertions).
+
+## 2026-12-01 - M3b order workflow - OrderService
+
+- **OrderService**: orchestrates the order workflow. `createDraftOrder` enforces BR-16 (one active order per table). `addDishItemToOrder` validates positive quantity (BR-02). `addMenuToOrder` validates menu choices against MenuSectionOptions (BR-14), creates parent menu item (menu price) + child dish items (price `0.0000`).
+- **OrderService::confirmOrder**: runs inside one DB transaction; pessimistically locks involved ingredients (`LockMode::PESSIMISTIC_WRITE`) then re-checks availability (BR-17) before freezing price snapshots and moving DRAFT → CONFIRMED (BR-22, BR-12).
