@@ -1,0 +1,198 @@
+<?php
+
+namespace App\Service;
+
+use App\Entity\CustomerOrder;
+use App\Entity\Dish;
+use App\Entity\Menu;
+use App\Entity\OrderItem;
+use App\Entity\DiningTable;
+use App\Entity\User;
+use App\Enum\OrderItemStatus;
+use App\Enum\OrderStatus;
+use App\Repository\CustomerOrderRepository;
+use Doctrine\ORM\EntityManagerInterface;
+
+class OrderService
+{
+    public function __construct(
+        private readonly EntityManagerInterface $entityManager,
+        private readonly CustomerOrderRepository $orderRepository,
+        private readonly OrderWorkflow $orderWorkflow,
+        private readonly AvailabilityService $availabilityService,
+        private readonly RecipeExpander $recipeExpander,
+    ) {
+    }
+
+    /**
+     * BR-16: a table can have at most one active order at a time.
+     */
+    public function createDraftOrder(DiningTable $diningTable, User $waiter): CustomerOrder
+    {
+        $orders = $this->orderRepository->findBy(['diningTable' => $diningTable]);
+        foreach ($orders as $existing) {
+            if ($this->orderWorkflow->isActiveStatus($existing->getStatus())) {
+                throw new \RuntimeException('Table already has an active order (BR-16).');
+            }
+        }
+
+        $order = new CustomerOrder();
+        $order->setDiningTable($diningTable);
+        $order->setWaiter($waiter);
+        $this->entityManager->persist($order);
+        $this->entityManager->flush();
+
+        return $order;
+    }
+
+    public function addDishItemToOrder(CustomerOrder $order, Dish $dish, int $quantity): OrderItem
+    {
+        if ($quantity <= 0) {
+            throw new \InvalidArgumentException('Order item quantity must be strictly positive (BR-02).');
+        }
+
+        $item = new OrderItem();
+        $item->setOrder($order);
+        $item->setDish($dish);
+        $item->setQuantity($quantity);
+        $item->setStatus(OrderItemStatus::PENDING);
+        $order->addItem($item);
+
+        return $item;
+    }
+
+    /**
+     * BR-14: menu choices must respect the menu's allowed options.
+     * A menu order creates a parent order item (menu price) plus child dish items (price 0).
+     */
+    public function addMenuToOrder(CustomerOrder $order, Menu $menu, array $dishes): OrderItem
+    {
+        if ($dishes === []) {
+            throw new \InvalidArgumentException('Menu order must contain at least one dish.');
+        }
+
+        foreach ($dishes as $dish) {
+            if (!$this->isDishAllowedInMenu($menu, $dish)) {
+                throw new \InvalidArgumentException('Dish is not allowed in the menu section (BR-14).');
+            }
+        }
+
+        $parent = new OrderItem();
+        $parent->setOrder($order);
+        $parent->setMenu($menu);
+        $parent->setQuantity(count($dishes));
+        $parent->setStatus(OrderItemStatus::PENDING);
+        $parent->setPriceSnapshot($menu->getPrice());
+        $order->addItem($parent);
+
+        foreach ($dishes as $dish) {
+            $child = new OrderItem();
+            $child->setOrder($order);
+            $child->setParentItem($parent);
+            $parent->getChildItems()->add($child);
+            $child->setDish($dish);
+            $child->setQuantity(1);
+            $child->setStatus(OrderItemStatus::PENDING);
+            $child->setPriceSnapshot('0.0000');
+            $order->addItem($child);
+        }
+
+        return $parent;
+    }
+
+    /**
+     * BR-17/BR-22/BR-12: confirming re-checks availability (hard check) and freezes the price snapshot.
+     */
+    public function confirmOrder(CustomerOrder $order): void
+    {
+        if (!($this->orderWorkflow->isValidOrderTransition($order->getStatus(), OrderStatus::CONFIRMED))) {
+            throw new \RuntimeException('Order cannot be confirmed from status ' . $order->getStatus()->value . ' (BR-22).');
+        }
+
+        $this->assertAffordable($order);
+
+        foreach ($order->getItems() as $item) {
+            if ($item->getStatus() === OrderItemStatus::CANCELLED) {
+                continue;
+            }
+            if ($item->getDish() !== null) {
+                $item->setPriceSnapshot($item->getDish()->getPrice());
+            } elseif ($item->getMenu() !== null) {
+                $item->setPriceSnapshot($item->getMenu()->getPrice());
+            }
+        }
+
+        $order->setStatus(OrderStatus::CONFIRMED);
+        $order->setConfirmedAt(new \DateTimeImmutable());
+    }
+
+    private function isDishAllowedInMenu(Menu $menu, Dish $dish): bool
+    {
+        foreach ($menu->getSections() as $section) {
+            foreach ($section->getOptions() as $option) {
+                if ($option->getDish()?->getId() === $dish->getId()) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private function assertAffordable(CustomerOrder $order): void
+    {
+        $committed = $this->committedQuantitiesFromOpenOrders($order);
+
+        foreach ($order->getItems() as $item) {
+            if ($item->getStatus() === OrderItemStatus::CANCELLED || $item->getDish() === null) {
+                continue;
+            }
+            if (!$this->availabilityService->isDishAvailable($item->getDish(), $committed)) {
+                throw new \RuntimeException('Order cannot be confirmed: some dishes are unavailable (BR-17).');
+            }
+        }
+    }
+
+    /**
+     * @return array<string, string> ingredient name => committed quantity (base unit)
+     */
+    private function committedQuantitiesFromOpenOrders(CustomerOrder $order): array
+    {
+        $committed = [];
+
+        foreach ($this->findOpenOrders($order) as $openOrder) {
+            foreach ($openOrder->getItems() as $item) {
+                if ($item->getStatus() === OrderItemStatus::CANCELLED || $item->getDish() === null) {
+                    continue;
+                }
+                foreach ($this->recipeExpander->expandDish($item->getDish()) as $requirement) {
+                    $name = $requirement['ingredient']->getName() ?? '';
+                    $committed[$name] = bcadd($committed[$name] ?? '0', $requirement['quantity'], 8);
+                }
+            }
+        }
+
+        return $committed;
+    }
+
+    /**
+     * @return CustomerOrder[]
+     */
+    private function findOpenOrders(CustomerOrder $order): array
+    {
+        $openOrders = [];
+
+        foreach ([OrderStatus::DRAFT, OrderStatus::CONFIRMED, OrderStatus::IN_PREPARATION, OrderStatus::READY] as $status) {
+            foreach ($this->orderRepository->findBy(['status' => $status]) as $candidate) {
+                if ($candidate->getId() === $order->getId()) {
+                    continue;
+                }
+                if ($this->orderWorkflow->isActiveStatus($candidate->getStatus())) {
+                    $openOrders[] = $candidate;
+                }
+            }
+        }
+
+        return $openOrders;
+    }
+}
