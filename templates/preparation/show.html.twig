@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}{% block title %}{{ preparation.name }}{% endblock %}
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">{{ preparation.name }}</h1><div><a class="btn btn-outline-secondary" href="{{ path('app_preparation_edit',{id:preparation.id}) }}">Modifier</a> <a class="btn btn-outline-secondary" href="{{ path('app_preparation_index') }}">Retour</a></div></div>
+<div class="card mb-4"><div class="card-body"><dl class="row mb-0"><dt class="col-sm-3">Rendement</dt><dd class="col-sm-9">{{ preparation.yieldQuantity }} {{ preparation.yieldUnit.value }}</dd><dt class="col-sm-3">Instructions</dt><dd class="col-sm-9">{{ preparation.instructions|default('-')|nl2br }}</dd></dl></div></div>
+
+<h2 class="h5">Lignes de recette</h2>
+<table class="table table-striped bg-white"><thead><tr><th>Composant</th><th>Quantité</th><th>Unité</th><th></th></tr></thead><tbody>
+{% for item in preparation.recipeItems %}<tr>
+<td>{% if item.ingredient %}Ingrédient: {{ item.ingredient.name }}{% else %}Préparation: {{ item.subPreparation.name }}{% endif %}</td>
+<td>{{ item.quantity }}</td><td>{{ item.unit.value }}</td>
+<td class="text-end"><form method="post" action="{{ path('app_preparation_recipe_item_delete',{id:preparation.id,itemId:item.id}) }}" onsubmit="return confirm('Supprimer cette ligne ?');"><input type="hidden" name="_token" value="{{ csrf_token('delete-ri'~item.id) }}"><button class="btn btn-sm btn-outline-danger">Retirer</button></form></td>
+</tr>{% else %}<tr><td colspan="4" class="text-muted">Aucune ligne.</td></tr>{% endfor %}
+</tbody></table>
+
+<div class="card"><div class="card-body">
+<h3 class="h6">Ajouter une ligne</h3>
+<p class="text-muted small">Choisissez un type, puis remplissez l'ingrédient <em>ou</em> la préparation, la quantité et l'unité. BR-02/BR-03/BR-15 sont validés.</p>
+{{ form_start(lineForm) }}
+<div class="row g-2">
+<div class="col-md-2">{{ form_row(lineForm.componentType) }}</div>
+<div class="col-md-3">{{ form_row(lineForm.ingredient) }}</div>
+<div class="col-md-3">{{ form_row(lineForm.subPreparation) }}</div>
+<div class="col-md-2">{{ form_row(lineForm.quantity) }}</div>
+<div class="col-md-2">{{ form_row(lineForm.unit) }}</div>
+</div>
+<button class="btn btn-primary mt-2">Ajouter la ligne</button>
+{{ form_end(lineForm) }}
+</div></div>
+{% endblock %}

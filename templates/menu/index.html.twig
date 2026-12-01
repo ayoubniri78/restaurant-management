@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}{% block title %}Menus{% endblock %}
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Menus</h1><a class="btn btn-primary" href="{{ path('app_menu_new') }}">Nouveau menu</a></div>
+<table class="table table-striped bg-white"><thead><tr><th>Nom</th><th>Prix</th><th>Sections</th><th>Actif</th><th class="text-end">Actions</th></tr></thead><tbody>
+{% for m in menus %}<tr><td><a href="{{ path('app_menu_show',{id:m.id}) }}">{{ m.name }}</a></td><td>{{ m.price }} MAD</td><td>{{ m.sections|length }}</td><td>{{ m.active ? 'Oui':'Non' }}</td>
+<td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ path('app_menu_edit',{id:m.id}) }}">Modifier</a>
+<form method="post" action="{{ path('app_menu_delete',{id:m.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer/désactiver ce menu ?');"><input type="hidden" name="_token" value="{{ csrf_token('delete'~m.id) }}"><button class="btn btn-sm btn-outline-danger">Supprimer</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="text-muted">Aucun menu.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

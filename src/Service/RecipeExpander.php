@@ -97,7 +97,7 @@ class RecipeExpander
         }
     }
 
-    private function assertValidRecipeItem(RecipeItem $item): void
+    public function assertValidRecipeItem(RecipeItem $item): void
     {
         if (!$item->isOwnerXorValid()) {
             throw new \InvalidArgumentException('RecipeItem must have exactly one owner (dish or preparation).');

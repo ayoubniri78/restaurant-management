@@ -19,7 +19,13 @@
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 {% if is_granted('ROLE_GERANT') %}
                     <li class="nav-item"><a class="nav-link" href="{{ path('app_dashboard') }}">Tableau de bord</a></li>
-                    {% block nav_gerant %}{% endblock %}
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_category_index') }}">Catégories</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_dish_index') }}">Plats</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_menu_index') }}">Menus</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_ingredient_index') }}">Ingrédients</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_preparation_index') }}">Préparations</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_supplier_index') }}">Fournisseurs</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_dining_table_index') }}">Tables</a></li>
                 {% endif %}
             </ul>
             <ul class="navbar-nav ms-auto">

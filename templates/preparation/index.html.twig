@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}{% block title %}Préparations{% endblock %}
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Préparations</h1><a class="btn btn-primary" href="{{ path('app_preparation_new') }}">Nouvelle préparation</a></div>
+<table class="table table-striped bg-white"><thead><tr><th>Nom</th><th>Rendement</th><th>Lignes</th><th class="text-end">Actions</th></tr></thead><tbody>
+{% for p in preparations %}<tr><td><a href="{{ path('app_preparation_show',{id:p.id}) }}">{{ p.name }}</a></td><td>{{ p.yieldQuantity }} {{ p.yieldUnit.value }}</td><td>{{ p.recipeItems|length }}</td>
+<td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ path('app_preparation_edit',{id:p.id}) }}">Modifier</a>
+<form method="post" action="{{ path('app_preparation_delete',{id:p.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer cette préparation ?');"><input type="hidden" name="_token" value="{{ csrf_token('delete'~p.id) }}"><button class="btn btn-sm btn-outline-danger">Supprimer</button></form></td></tr>
+{% else %}<tr><td colspan="4" class="text-muted">Aucune préparation.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}{% block title %}Plats{% endblock %}
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Plats</h1><a class="btn btn-primary" href="{{ path('app_dish_new') }}">Nouveau plat</a></div>
+<table class="table table-striped bg-white"><thead><tr><th>Nom</th><th>Catégorie</th><th>Prix</th><th>Recette</th><th>Actif</th><th class="text-end">Actions</th></tr></thead><tbody>
+{% for d in dishes %}<tr>
+<td><a href="{{ path('app_dish_show',{id:d.id}) }}">{{ d.name }}</a></td><td>{{ d.category ? d.category.name : '-' }}</td><td>{{ d.price }} MAD</td><td>{{ d.recipeItems|length }} ligne(s)</td><td>{{ d.active ? 'Oui':'Non' }}</td>
+<td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ path('app_dish_edit',{id:d.id}) }}">Modifier</a>
+<form method="post" action="{{ path('app_dish_delete',{id:d.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer/désactiver ce plat ?');"><input type="hidden" name="_token" value="{{ csrf_token('delete'~d.id) }}"><button class="btn btn-sm btn-outline-danger">Supprimer</button></form></td>
+</tr>{% else %}<tr><td colspan="6" class="text-muted">Aucun plat.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}
