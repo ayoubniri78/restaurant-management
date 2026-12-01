@@ -76,6 +76,28 @@ class StockService
         return $this->apply($ingredient, $signedQuantity, StockMovementType::ADJUSTMENT, $user, null, null, null, null, null, $inventoryItem);
     }
 
+    /**
+     * LOSS movement: strictly positive quantity, mandatory reason + responsible user, optional comment.
+     * Single transaction. Kitchen role restriction (KITCHEN_ERROR only) is enforced at security level.
+     */
+    public function recordLoss(Ingredient $ingredient, string $quantity, LossReason $reason, ?User $user, ?string $comment = null, ?OrderItem $orderItem = null): StockMovement
+    {
+        if (!$this->unitConverter->isPositive($quantity)) {
+            throw new \InvalidArgumentException('Loss quantity must be strictly positive (BR-02).');
+        }
+
+        $this->entityManager->beginTransaction();
+        try {
+            $movement = $this->apply($ingredient, $quantity, StockMovementType::LOSS, $user, $orderItem, $reason, $comment);
+            $this->entityManager->commit();
+
+            return $movement;
+        } catch (\Throwable $e) {
+            $this->entityManager->rollback();
+            throw $e;
+        }
+    }
+
     private function apply(
         Ingredient $ingredient,
         string $quantity,
