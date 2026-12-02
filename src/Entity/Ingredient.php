@@ -2,7 +2,6 @@
 
 namespace App\Entity;
 
-use App\Enum\AllergenStatus;
 use App\Enum\UnitOfMeasure;
 use App\Repository\IngredientRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -82,12 +81,4 @@ class Ingredient
     public function setExternalProduct(?ExternalProduct $externalProduct): static { $this->externalProduct = $externalProduct; return $this; }
     public function isActive(): bool { return $this->active; }
     public function setActive(bool $active): static { $this->active = $active; return $this; }
-
-    public function getEffectiveAllergenStatus(): AllergenStatus
-    {
-        if ($this->manualAllergens !== null && $this->manualAllergens !== []) {
-            return AllergenStatus::KNOWN;
-        }
-        return $this->externalProduct?->getAllergenStatus() ?? AllergenStatus::UNKNOWN;
-    }
 }
