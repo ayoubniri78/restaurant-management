@@ -22,6 +22,11 @@ services:
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
+    App\Service\OpenFoodFactsClient:
+        arguments:
+            $baseUrl: '%env(OFF_API_URL)%'
+            $timeout: '%env(float:OFF_TIMEOUT)%'
+
     App\Service\StockService:
         public: true
 
