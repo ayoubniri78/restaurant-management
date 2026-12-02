@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}{% block title %}Fournisseurs{% endblock %}
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Fournisseurs</h1><a class="btn btn-primary" href="{{ path('app_supplier_new') }}">Nouveau fournisseur</a></div>
+<table class="table table-striped bg-white"><thead><tr><th>Nom</th><th>Contact</th><th>Email</th><th>Téléphone</th><th class="text-end">Actions</th></tr></thead><tbody>
+{% for s in suppliers %}<tr><td><a href="{{ path('app_supplier_show',{id:s.id}) }}">{{ s.name }}</a></td><td>{{ s.contactName }}</td><td>{{ s.email }}</td><td>{{ s.phone }}</td>
+<td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ path('app_supplier_edit',{id:s.id}) }}">Modifier</a>
+<form method="post" action="{{ path('app_supplier_delete',{id:s.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer ce fournisseur ?');"><input type="hidden" name="_token" value="{{ csrf_token('delete'~s.id) }}"><button class="btn btn-sm btn-outline-danger">Supprimer</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="text-muted">Aucun fournisseur.</td></tr>{% endfor %}
+</tbody></table>
+{{ include('_pagination.html.twig') }}
+{% endblock %}

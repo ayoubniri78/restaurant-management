@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Écran cuisine{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Écran cuisine</h1>
+        <span class="text-muted small">Actualisation automatique toutes les 10 s <button type="button" class="btn btn-sm btn-outline-secondary ms-2" onclick="refreshKitchenOrders()">Rafraîchir</button></span>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+
+    {# Static kitchen-loss form — NOT inside the auto-refreshed region; not wiped; CSRF token stable #}
+    <div class="card mb-3" style="max-width: 32rem;">
+        <div class="card-body">
+            <h2 class="h6">Signaler une perte (erreur cuisine)</h2>
+            <form method="post" action="{{ path('app_kitchen_report_loss') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('kitchen_loss') }}">
+                <div class="mb-2">
+                    <select class="form-select" name="ingredient" required>
+                        {% for ingredient in ingredients %}
+                            <option value="{{ ingredient.id }}">{{ ingredient.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="input-group mb-2">
+                    <input type="number" class="form-control" name="quantity" step="0.01" min="0.01" placeholder="Quantité" required>
+                    <button type="submit" class="btn btn-outline-danger">Signaler</button>
+                </div>
+                <input type="hidden" name="reason" value="KITCHEN_ERROR">
+            </form>
+        </div>
+    </div>
+
+    {# Only this region is auto-refreshed every 10s; the rest of the page is not reloaded #}
+    <div id="kitchen-orders" class="row g-3">
+        {% if orders is empty %}
+            <div class="col-12"><div class="alert alert-info">Aucune commande en cuisine.</div></div>
+        {% endif %}
+        {% for order in orders %}
+            {% set dishItems = order.items|filter(i => i.dish is not null) %}
+            {% set done = dishItems|filter(i => i.status.value == 'READY' or i.status.value == 'SERVED')|length %}
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between">
+                        <strong>Table {{ order.diningTable.number }}</strong>
+                        <span class="badge text-bg-secondary">{{ order.status.value }}</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="small text-muted mb-2">Commande #{{ order.id }}</p>
+                        <p class="mb-2"><span class="badge text-bg-primary">{{ done }} / {{ dishItems|length }}</span> prêts</p>
+
+                        {% for item in dishItems %}
+                            <div class="border rounded p-2 mb-2">
+                                <div class="d-flex justify-content-between">
+                                    <strong>{{ item.quantity }} × {{ item.dish.name }}</strong>
+                                    <span class="badge
+                                        {% if item.status.value == 'READY' %}text-bg-success
+                                        {% elseif item.status.value == 'IN_PREPARATION' %}text-bg-warning
+                                        {% else %}text-bg-light text-dark{% endif %}">
+                                        {{ item.status.value }}
+                                    </span>
+                                </div>
+                                {% if item.dish.instructions %}
+                                    <div class="small text-muted mt-1">{{ item.dish.instructions }}</div>
+                                {% endif %}
+                                <div class="mt-2">
+                                    {% if item.status.value == 'PENDING' %}
+                                        <form method="post" action="{{ path('app_kitchen_item_in_preparation', {id: item.id}) }}" class="d-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('kitchen_item_' ~ item.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Démarrer</button>
+                                        </form>
+                                    {% elseif item.status.value == 'IN_PREPARATION' %}
+                                        <form method="post" action="{{ path('app_kitchen_item_ready', {id: item.id}) }}" class="d-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('kitchen_item_' ~ item.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-success">Prêt</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <script>
+        // Scoped polling: refresh ONLY #kitchen-orders every 10s. No full-page reload; loss form + CSRF untouched.
+        async function refreshKitchenOrders() {
+            try {
+                const res = await fetch(window.location.href, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                if (!res.ok) { return; }
+                const html = await res.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const fresh = doc.getElementById('kitchen-orders');
+                const current = document.getElementById('kitchen-orders');
+                if (fresh && current) { current.replaceWith(fresh); }
+            } catch (e) { /* keep current view */ }
+        }
+        setInterval(refreshKitchenOrders, 10000);
+    </script>
+{% endblock %}

@@ -105,19 +105,21 @@
 
 **Goal**: Manager can manage reference data; all users can log in; routes protected.
 
+**Status**: completed on 2026-12-01. Users CRUD remains deferred (optional per plan).
+
 **Deliverables**
-- [ ] Symfony Security: User implements UserInterface, password hasher, form login, logout, CSRF, role hierarchy `ROLE_GERANT > ROLE_SERVEUR, ROLE_CUISINE`.
-- [ ] `access_control` rules per PRD §3 matrix.
-- [ ] Maker CRUD adapted for: Categories, Dishes, Menus/MenuSections/MenuSectionOptions, Ingredients, Preparations, Suppliers/SupplierIngredients, Tables. Users CRUD last, optional if time is tight.
-- [ ] Dish/Preparation recipe lines edited via a simple **"add line" form on the detail/edit page** (no dynamic JS collection). Use `RecipeExpander` for BR-15 cycle check on save.
-- [ ] Basic Twig layout with Bootstrap 5 CDN/AssetMapper, French labels, flash messages.
-- [ ] Pagination on list screens.
+- [x] Symfony Security: User implements UserInterface, password hasher, form login, logout, CSRF, role hierarchy `ROLE_GERANT > ROLE_SERVEUR, ROLE_CUISINE`.
+- [x] `access_control` rules per PRD §3 matrix.
+- [x] Maker CRUD adapted for: Categories, Dishes, Menus/MenuSections/MenuSectionOptions, Ingredients, Preparations, Suppliers/SupplierIngredients, Tables. Users CRUD deferred (optional).
+- [x] Dish/Preparation recipe lines edited via a simple **"add line" form on the detail/edit page** (no dynamic JS collection). Use `RecipeExpander` for BR-15 cycle check on save.
+- [x] Basic Twig layout with Bootstrap 5 CDN/AssetMapper, French labels, flash messages.
+- [x] Pagination on list screens.
 
 **BR-xx covered**: BR-01 (dish cannot be sold without recipe - UI/service guard, final check in M3), BR-02/BR-03 (form validation), BR-14 (menu section options managed), BR-15 (cycle check on save via RecipeExpander), access matrix from PRD §3.
 
 **Tests to write**
-- [ ] Security/WebTestCase: login page works; each role can/cannot access representative routes (PRD §3).
-- [ ] Functional smoke: GERANT can create category/dish/ingredient; adding cyclic preparation line is rejected.
+- [x] Security/WebTestCase: login page works; each role can/cannot access representative routes (PRD §3).
+- [x] Functional smoke: GERANT can create category/dish/ingredient; adding cyclic preparation line is rejected.
 
 **Estimated time**: 3.0h.
 
@@ -138,15 +140,15 @@
 ### M3a - Stock core (`feat/m3a-stock-core`, 1.5h)
 
 **Deliverables**
-- [ ] `CostCalculator`: dish cost from CMUP, gross margin, margin % (7.3); no float.
-- [ ] `AvailabilityService`: current stock minus committed open-order quantities, recursive through preparations (BR-04, 7.3).
-- [ ] `StockService` (only stock mutator): create signed `StockMovement`, update `Ingredient.currentStock` cache, pessimistic lock, DB transaction; prevent negative stock (BR-08, BR-09).
+- [x] `CostCalculator`: dish cost from CMUP, gross margin, margin % (7.3); no float.
+- [x] `AvailabilityService`: current stock minus committed open-order quantities, recursive through preparations (BR-04, 7.3).
+- [x] `StockService` (only stock mutator): create signed `StockMovement`, update `Ingredient.currentStock` cache, pessimistic lock, DB transaction; prevent negative stock (BR-08, BR-09).
 
 **BR-xx covered**: BR-03/15 already in M1; BR-04, BR-08, BR-09.
 
 **Tests**
-- [ ] Unit: dish cost, margin, availability.
-- [ ] Integration: StockService creates movement, updates cache, refuses negative stock.
+- [x] Unit: dish cost, margin, availability.
+- [x] Integration: StockService creates movement, updates cache, refuses negative stock.
 
 **Commit checkpoints**
 - `feat: add cost calculator and availability service`
@@ -155,38 +157,51 @@
 
 ### M3b - Order workflow (`feat/m3b-order-workflow`, 2.0h)
 
-**Deliverables**
-- [ ] `OrderWorkflow`: status transitions, derived order status (BR-22); one active order per table (BR-16).
-- [ ] Confirm: re-check availability under lock; any unavailable item blocks confirmation (BR-17); freeze `price_snapshot` at confirmation (BR-12).
-- [ ] Menu ordering: parent menu OrderItem + child dish OrderItems; child items have `price_snapshot = 0`; menu choices validated against MenuSectionOptions (BR-14).
-- [ ] Serve flow: aggregate ingredient consumption per order item, lock OrderItem, set `consumedAt` once, create CONSUMPTION movements, unique (orderItem,ingredient) guard, `cost_snapshot` from consumed movement unit costs (BR-05, BR-06, BR-07, BR-18).
-- [ ] Cancelled items never consume stock (BR-07); order/item cancel only before SERVED (BR-22).
+**Delivered**
+- [x] `OrderWorkflow`: status transitions, derived order status (BR-22); cancel guards; active-status helper (BR-16).
+- [x] Order creation + menu item add + confirm (BR-16/BR-02/BR-14, BR-17/BR-22/BR-12) incl. transaction + pessimistic locks.
+- [x] Serve flow: consume stock (BR-05/BR-06/BR-18), cancelled items refused (BR-22), double serve refused (BR-06).
 
-**BR-xx covered**: BR-01, BR-04, BR-05, BR-06, BR-07, BR-12, BR-14, BR-16, BR-17, BR-18, BR-22.
+**Deliverables**
+- [x] `OrderWorkflow`: status transitions, derived order status (BR-22); one active order per table (BR-16).
+- [x] Confirm: re-check availability under lock; any unavailable item blocks confirmation (BR-17); freeze `price_snapshot` at confirmation (BR-12).
+- [x] Menu ordering: parent menu OrderItem + child dish OrderItems; child items have `price_snapshot = 0`; menu choices validated against MenuSectionOptions (BR-14).
+- [x] Serve flow: aggregate ingredient consumption per order item, lock OrderItem, set `consumedAt` once, create CONSUMPTION movements, unique (orderItem,ingredient) guard, `cost_snapshot` from consumed movement unit costs (BR-05, BR-06, BR-07, BR-18).
+- [x] Cancelled items never consume stock (BR-07); order/item cancel only before SERVED (BR-22).
+
+**BR-xx covered**: BR-01, BR-02, BR-04, BR-05, BR-06, BR-07, BR-12, BR-14, BR-16, BR-17, BR-18, BR-22.
 
 **Tests**
-- [ ] Integration: create/confirm/serve order; stock consumption; no double consumption; no negative stock; cancelled items consume nothing.
-- [ ] Edge: confirm refuses unavailable item (BR-17); serve refused/idempotent on consumedAt (BR-06); one active order per table (BR-16).
-- [ ] Menu: BR-14 invalid choice rejected; child items created with `price_snapshot = 0`; confirmation freezes menu/dish snapshots (BR-12).
+- [x] Unit: order lifecycle transitions, derived status, cancel guards.
+- [x] Integration: create/confirm/menu/serve orders; stock consumption; no double consumption; no negative stock; cancelled items consume nothing.
+- [x] Edge: confirm refuses unavailable item (BR-17); serve refused/idempotent on consumedAt (BR-06); one active order per table (BR-16).
+- [x] Menu: BR-14 invalid choice rejected; child items created with `price_snapshot = 0`; confirmation freezes menu/dish snapshots (BR-12).
 
 **Commit checkpoints**
-- `feat: add order workflow confirm and menu child items`
+- `feat: add order workflow status transitions and derived status`
+- `feat: add order creation and confirmation with availability check`
+- `fix: run order confirmation in transaction with pessimistic ingredient locks`
 - `feat: add serve flow with consumption snapshots and locks`
 - `test: cover order lifecycle menu and consumption rules`
 
 ### M3c - Purchase, inventory, loss (`feat/m3c-purchase-inventory`, 1.5h)
 
+**Delivered**
+- [x] `PurchaseWorkflow` + `PurchaseService`: reception DRAFT>ORDERED>RECEIVED (+CANCELLED before reception); single transaction; PURCHASE movements; CMUP `newCost = (stock*cost + qty*price)/(stock+qty)`; immutable after RECEIVED (BR-11, BR-13, BR-21).
+- [x] `InventoryWorkflow` + `InventoryService`: OPEN>VALIDATED, theoretical snapshot at open, signed ADJUSTMENT per non-zero variance in one transaction, immutable after VALIDATED (BR-10, BR-21); `StockService::adjust`, BR-08 on resulting stock.
+- [x] `StockService::recordLoss`: LOSS movement, mandatory reason/user, optional comment, strictly positive qty, single transaction, BR-08; kitchen KITCHEN_ERROR-only role check deferred to M4 security (BR-19).
+
 **Deliverables**
-- [ ] Purchase reception: DRAFT>ORDERED>RECEIVED (+CANCELLED before reception). Reception creates PURCHASE movements, updates CMUP `newCost = (stock*cost + qty*price)/(stock+qty)`, immutable after RECEIVED (BR-11, BR-13, BR-21).
-- [ ] Inventory validation: OPEN>VALIDATED, theoretical qty snapshot at open, ADJUSTMENT per non-zero variance, immutable after VALIDATED (BR-10, BR-21).
-- [ ] Loss recording: LOSS movement with mandatory reason/user/comment optional; kitchen restricted to KITCHEN_ERROR (BR-19).
+- [x] Purchase reception: DRAFT>ORDERED>RECEIVED (+CANCELLED before reception). Reception creates PURCHASE movements, updates CMUP `newCost = (stock*cost + qty*price)/(stock+qty)`, immutable after RECEIVED (BR-11, BR-13, BR-21).
+- [x] Inventory validation: OPEN>VALIDATED, theoretical qty snapshot at open, ADJUSTMENT per non-zero variance, immutable after VALIDATED (BR-10, BR-21).
+- [x] Loss recording: LOSS movement with mandatory reason/user/comment optional; kitchen restricted to KITCHEN_ERROR (BR-19).
 
 **BR-xx covered**: BR-10, BR-11, BR-13, BR-19, BR-21.
 
 **Tests**
-- [ ] Integration: purchase reception + CMUP; received purchase immutable.
-- [ ] Integration: inventory validation + adjustment; validated inventory immutable.
-- [ ] Integration: loss recording with reason/user; KITCHEN_ERROR role constraint covered in M4 security tests.
+- [x] Integration: purchase reception + CMUP; received purchase immutable.
+- [x] Integration: inventory validation + adjustment; validated inventory immutable.
+- [x] Integration: loss recording with reason/user; KITCHEN_ERROR role constraint covered in M4 security tests.
 
 **Commit checkpoints**
 - `feat: add purchase reception and cmup update`
@@ -201,13 +216,24 @@
 
 **Goal**: End-to-end usable product for the 3 roles.
 
+**Delivered (feat/m4-product-flows)**
+- [x] Waiter: create DRAFT + add dish + confirm hard check (BR-17) + mark SERVED + order history + **cancel order/item before SERVED** (BR-22,BR-07). _(table active-state display + availability display not yet in UI)_
+- [x] Order cancellation `OrderService::cancelOrder/cancelItem` (BR-22, BR-07, CSRF).
+- [x] Kitchen screen: confirmed/in-prep/ready, table, qty, instructions, per-item PENDING>IN_PREPARATION>READY, progress, scoped 10s polling (loss form + CSRF preserved), CSRF.
+- [x] Manager dashboard `DashboardService` + Bootstrap tables: total orders, total sales, best-selling, margin per dish, stock levels, low-stock, suggested purchases, losses by reason, inventory discrepancies; aggregate DQL no N+1.
+- [x] Kitchen loss KITCHEN_ERROR only, `StockService::recordLoss`, CSRF.
+- [x] Status badges + French feedback.
+- [x] **Transactional fixes**: flush before commit + `serveItem`/`receivePurchase`/`validateInventory` atomic (BR-09/10/13/21, BR-05/06); clear+reload regression tests.
+- [x] Security baseline reused (form login+CSRF, hashed pwd, GERANT>SERVEUR/CUISINE, access_control, active, `IsGranted`, PUBLIC `/login`).
+- [x] Browser audit fixes: dashboard loss reasons rendered as enum values (no 500), waiter confirmation redirects to `/orders` (not forbidden `/kitchen`), valid/invalid kitchen loss and full waiter→kitchen→serve flow verified.
+
+**Not yet built**
+- [ ] Menu-section ordering UI (service `addMenuToOrder` exists + BR-14, but **no per-section completeness check**); waiter availability display; table active-state display.
+- [ ] `/users`, `/purchases`, `/inventory`, `/losses` manager screens (services exist); kitchen restriction not also enforced in service/security layer.
+- [ ] Full per-role security matrix (PRD section 10); order `POST` + CSRF negative tests.
+
 **Deliverables**
-- [ ] Waiter: table list with active order state; create/select DRAFT order; add dishes and menu selections; show availability; confirm order (hard check); mark item SERVED; order history.
-- [ ] Menu ordering: **one single form with one select per menu section**, server-side validation for BR-14.
-- [ ] Kitchen screen: confirmed/in-prep/ready orders, table number, quantities, instructions, per-item status actions PENDING>IN_PREPARATION>READY; simple polling/meta refresh/Turbo frame polling.
-- [ ] Manager dashboard: **plain Bootstrap tables and KPIs** only — total orders, total sales, best-selling dishes, margin per dish, stock levels, low-stock ingredients, suggested purchases (below minStock), losses by reason, inventory discrepancies. Aggregate queries, avoid N+1.
-- [ ] Kitchen loss reporting: KITCHEN_ERROR only, via StockService/loss flow.
-- [ ] Status badges and clear French feedback/errors.
+- [x] Waiter + kitchen + dashboard. **[menu ordering UI + `/users` `/purchases` `/inventory` `/losses` + full security matrix still open]**
 
 **BR-xx covered**: Operational coverage of BR-04/05/06/07/12/14/16/17/18/19/22 through UI flows; BR-01 enforced before sale.
 
@@ -229,26 +255,29 @@
 **Goal**: Clean-machine startup and evaluator-friendly delivery. Docker work moved here from M0.
 
 **Deliverables**
-- [ ] Docker Compose from scratch: `app` (php-fpm 8.2+), `web` (nginx), `db` (MySQL 8), volumes, healthcheck.
-- [ ] Entrypoint/script: install deps, wait for DB, run migrations, load fixtures (automatic or one documented command).
-- [ ] `docker compose up` starts everything; app reachable; demo accounts work.
-- [ ] `INSTALL.md`: prerequisites, install, env setup, commands, demo accounts, troubleshooting, clean-machine notes.
-- [ ] `.env.example` complete; no secrets committed.
-- [ ] `README.md`: scope, stack, quick start, test command, known partials.
-- [ ] Verify PRD §12 deliverables present; git history clean/frequent (no squash/rebase/amend/force-push).
+- [x] Docker Compose from scratch: `app` (php-fpm 8.3), `web` (nginx), `db` (MySQL 8), volumes, healthcheck.
+- [x] Entrypoint/script: wait for DB, run migrations, load fixtures when the DB is empty (automatic).
+- [x] `docker compose up -d --build` starts everything; app reachable on `http://localhost:8080`; demo accounts work.
+- [x] `INSTALL.md`: prerequisites, install, env setup, commands, demo accounts, troubleshooting, clean-machine notes, smoke checklist.
+- [x] `.env.example` complete; no secrets committed.
+- [x] `README.md`: scope, stack, quick start, test command, known partials.
+- [x] Verify PRD §12 deliverables present; git history clean/frequent (no squash/rebase/amend/force-push).
 
 **BR-xx covered**: None new; validates delivery of all implemented rules.
 
+**Delivered (feat/m5-docker-delivery)**: `Dockerfile` (PHP 8.3 FPM + bcmath/intl/pdo_mysql/pdo_sqlite/opcache), `docker-compose.yml` (`app` / `web` / `db` MySQL 8, healthchecks, `db_data` volume), idempotent entrypoint (wait → migrate → fixtures only when empty), `.dockerignore`, nginx and PHP-FPM configs, `phpunit` environment isolation, `INSTALL.md` and updated `README.md`. Verified from a deleted volume: build, migrations, fixtures, 3 role logins, waiter → kitchen → serve, stock decreased once, kitchen loss + BR-08, full suite in the container.
+
 **Tests to write**
-- [ ] Full test suite passes in Docker: `docker compose exec app php bin/phpunit`.
-- [ ] Manual smoke script/checklist in INSTALL: login 3 roles, create order, confirm, kitchen ready, serve, stock decreased.
+- [x] Full test suite passes in Docker: `docker compose exec -u www-data app php bin/phpunit` (93 tests, 359 assertions).
+- [x] Manual smoke checklist in INSTALL: login 3 roles, create order, confirm, kitchen ready, serve, stock decreased (verified on a fresh Docker stack).
 
 **Estimated time**: 2.5h.
 
 **Commit checkpoints** (`feat/m5-docker-delivery`)
-- `chore: add docker compose stack and entrypoint`
-- `chore: wire migrations fixtures and clean startup`
-- `docs: add install guide and demo accounts`
+- [x] `chore: add docker compose stack and entrypoint`
+- [x] `test: isolate phpunit environment inside docker`
+- [x] `docs: add install guide and docker delivery notes`
+- [x] `chore: use docker-compose.yml and run console as www-data`
 
 ---
 
@@ -257,16 +286,18 @@
 **Goal**: Barcode lookup enriches ingredient allergens; dish displays allergen union/UNKNOWN.
 
 **Deliverables**
-- [ ] `OpenFoodFactsClient` (Symfony HttpClient): barcode lookup, timeout, 404/incomplete-data handling.
-- [ ] Store `ExternalProduct`; link to Ingredient; manual allergen override preserved.
-- [ ] `AllergenService`: effective ingredient allergens = OFF union manual; dish allergens = union of components recursively; any UNKNOWN/incomplete => "allergènes incomplets" (BR-20).
-- [ ] Manager UI: barcode lookup on ingredient, display allergen status; dish detail shows allergens/UNKNOWN.
+- [x] `OpenFoodFactsClient` (Symfony HttpClient): barcode lookup, timeout, 404/incomplete-data handling.
+- [x] Store `ExternalProduct`; link to Ingredient; manual allergen override preserved.
+- [x] `AllergenService`: effective ingredient allergens = OFF union manual; dish allergens = union of components recursively; any UNKNOWN/incomplete => "allergènes incomplets" (BR-20).
+- [x] Manager UI: barcode lookup on ingredient, display allergen status; dish detail shows allergens/UNKNOWN.
 
 **BR-xx covered**: BR-20.
 
 **Tests to write**
-- [ ] Unit: allergen aggregation, UNKNOWN propagation, manual override union.
-- [ ] Integration: OFF client mocked for timeout/404/incomplete payload; missing data becomes UNKNOWN.
+- [x] Unit: allergen aggregation, UNKNOWN propagation, manual override union.
+- [x] Integration: OFF client mocked for timeout/404/incomplete payload; missing data becomes UNKNOWN.
+
+**Status**: delivered on `feat/m6-open-food-facts` (client + aggregation + UI + tests, browser-verified on 2026-12-02); merged into `dev` (HEAD `044f4b8`).
 
 **Estimated time**: 1.5h. **Only start if M0-M5 stable and merged. L5 before L4.**
 
@@ -280,6 +311,8 @@
 ## M7 - Final packaging (deadline-critical)
 
 **Goal**: Submit all required artifacts before 22:00.
+
+**Status**: pending - starts once M6 is merged into `dev` (done: `044f4b8`).
 
 **Deliverables**
 - [ ] `docs/AI_NOTES.md` maintained during development: running list of AI mistakes and corrections (start in M0, update each milestone).

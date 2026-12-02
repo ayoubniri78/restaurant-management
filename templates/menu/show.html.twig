@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}{% block title %}{{ menu.name }}{% endblock %}
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">{{ menu.name }}</h1><div><a class="btn btn-outline-secondary" href="{{ path('app_menu_edit',{id:menu.id}) }}">Modifier</a> <a class="btn btn-outline-secondary" href="{{ path('app_menu_index') }}">Retour</a></div></div>
+<div class="card mb-4"><div class="card-body"><dl class="row mb-0"><dt class="col-sm-3">Prix</dt><dd class="col-sm-9">{{ menu.price }} MAD</dd><dt class="col-sm-3">Actif</dt><dd class="col-sm-9">{{ menu.active ? 'Oui':'Non' }}</dd></dl></div></div>
+
+<h2 class="h5">Sections et choix (BR-14)</h2>
+{% for section in menu.sections %}
+  <div class="card mb-3"><div class="card-body">
+    <div class="d-flex justify-content-between"><h3 class="h6 mb-2">{{ section.position }}. {{ section.name }}</h3>
+    <form method="post" action="{{ path('app_menu_section_delete',{id:menu.id,sectionId:section.id}) }}" onsubmit="return confirm('Supprimer cette section ?');"><input type="hidden" name="_token" value="{{ csrf_token('delete-sec'~section.id) }}"><button class="btn btn-sm btn-outline-danger">Supprimer section</button></form></div>
+    <ul class="mb-2">{% for opt in section.options %}<li>{{ opt.dish.name }} <form method="post" action="{{ path('app_menu_option_delete',{id:menu.id,optionId:opt.id}) }}" class="d-inline" onsubmit="return confirm('Retirer cette option ?');"><input type="hidden" name="_token" value="{{ csrf_token('delete-opt'~opt.id) }}"><button class="btn btn-sm btn-link text-danger p-0">retirer</button></form></li>{% else %}<li class="text-muted">Aucune option.</li>{% endfor %}</ul>
+    {% set f = optionForms[section.id] %}
+    {{ form_start(f) }}<div class="row g-2 align-items-end"><div class="col-md-8">{{ form_row(f.dish) }}</div><div class="col-md-4"><button class="btn btn-primary">Ajouter option</button></div></div>{{ form_end(f) }}
+  </div></div>
+{% else %}
+  <div class="alert alert-info">Aucune section. Ajoutez-en une (ex: Entrée, Plat, Dessert).</div>
+{% endfor %}
+
+<div class="card"><div class="card-body"><h3 class="h6">Ajouter une section</h3>
+{{ form_start(sectionForm) }}<div class="row g-2"><div class="col-md-8">{{ form_row(sectionForm.name) }}</div><div class="col-md-2">{{ form_row(sectionForm.position) }}</div><div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100">Ajouter</button></div></div>{{ form_end(sectionForm) }}
+</div></div>
+{% endblock %}

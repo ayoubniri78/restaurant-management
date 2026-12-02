@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle commande{% endblock %}
+
+{% block body %}
+    <h1>Nouvelle commande</h1>
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+
+    <form method="post" action="{{ path('app_order_create') }}" class="card card-body" style="max-width: 32rem;">
+        <input type="hidden" name="_token" value="{{ csrf_token('order_new') }}">
+
+        <div class="mb-3">
+            <label class="form-label" for="table">Table</label>
+            <select class="form-select" id="table" name="table" required>
+                {% for table in tables %}
+                    <option value="{{ table.id }}">Table {{ table.number }} ({{ table.seats }} places)</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="dish">Plat</label>
+            <select class="form-select" id="dish" name="dish" required>
+                {% for dish in dishes %}
+                    <option value="{{ dish.id }}">{{ dish.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="quantity">Quantité</label>
+            <input class="form-control" type="number" id="quantity" name="quantity" value="1" min="1" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Confirmer la commande</button>
+        <a href="{{ path('app_order_index') }}" class="btn btn-outline-secondary">Annuler</a>
+    </form>
+{% endblock %}

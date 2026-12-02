@@ -1,0 +1,20 @@
+{% if pages > 1 %}
+    {% set route = app.request.attributes.get('_route') %}
+    {% set query = app.request.query.all %}
+    <nav aria-label="Pagination" class="d-flex justify-content-between align-items-center mt-3">
+        <p class="text-muted small mb-0">Page {{ page }} / {{ pages }}</p>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item{{ page <= 1 ? ' disabled' }}">
+                <a class="page-link" href="{{ page > 1 ? path(route, query|merge({page: page - 1})) : '#' }}">Précédent</a>
+            </li>
+            {% for p in 1..pages %}
+                <li class="page-item{{ p == page ? ' active' }}">
+                    <a class="page-link" href="{{ path(route, query|merge({page: p})) }}">{{ p }}</a>
+                </li>
+            {% endfor %}
+            <li class="page-item{{ page >= pages ? ' disabled' }}">
+                <a class="page-link" href="{{ page < pages ? path(route, query|merge({page: page + 1})) : '#' }}">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+{% endif %}

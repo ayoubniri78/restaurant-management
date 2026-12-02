@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}{% block title %}Fournisseur{% endblock %}
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">{{ supplier.name }}</h1><div><a class="btn btn-outline-secondary" href="{{ path('app_supplier_edit',{id:supplier.id}) }}">Modifier</a> <a class="btn btn-outline-secondary" href="{{ path('app_supplier_index') }}">Retour</a></div></div>
+<div class="card mb-4"><div class="card-body"><dl class="row mb-0"><dt class="col-sm-3">Contact</dt><dd class="col-sm-9">{{ supplier.contactName|default('-') }}</dd><dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ supplier.email|default('-') }}</dd><dt class="col-sm-3">Téléphone</dt><dd class="col-sm-9">{{ supplier.phone|default('-') }}</dd><dt class="col-sm-3">Adresse</dt><dd class="col-sm-9">{{ supplier.address|default('-') }}</dd></dl></div></div>
+
+<h2 class="h5">Ingrédients fournis</h2>
+<table class="table table-striped bg-white"><thead><tr><th>Ingrédient</th><th>Unité achat</th><th>Dernier prix</th><th></th></tr></thead><tbody>
+{% for link in supplier.supplierIngredients %}<tr><td>{{ link.ingredient.name }}</td><td>{{ link.purchaseUnit ? link.purchaseUnit.value : '-' }}</td><td>{{ link.lastPrice|default('-') }}</td>
+<td class="text-end"><form method="post" action="{{ path('app_supplier_ingredient_delete',{id:supplier.id,linkId:link.id}) }}" onsubmit="return confirm('Supprimer cette liaison ?');"><input type="hidden" name="_token" value="{{ csrf_token('delete-si'~link.id) }}"><button class="btn btn-sm btn-outline-danger">Retirer</button></form></td></tr>
+{% else %}<tr><td colspan="4" class="text-muted">Aucun ingrédient lié.</td></tr>{% endfor %}
+</tbody></table>
+<div class="card"><div class="card-body"><h3 class="h6">Ajouter un ingrédient</h3>{{ form_start(linkForm) }}{{ form_widget(linkForm) }}<button class="btn btn-primary mt-2">Ajouter</button>{{ form_end(linkForm) }}</div></div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}{% block title %}{{ dish.name }}{% endblock %}
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">{{ dish.name }}</h1><div><a class="btn btn-outline-secondary" href="{{ path('app_dish_edit',{id:dish.id}) }}">Modifier</a> <a class="btn btn-outline-secondary" href="{{ path('app_dish_index') }}">Retour</a></div></div>
+<div class="card mb-4"><div class="card-body"><dl class="row mb-0">
+<dt class="col-sm-3">Catégorie</dt><dd class="col-sm-9">{{ dish.category ? dish.category.name : '-' }}</dd>
+<dt class="col-sm-3">Prix</dt><dd class="col-sm-9">{{ dish.price }} MAD</dd>
+<dt class="col-sm-3">Préparation</dt><dd class="col-sm-9">{{ dish.preparationMinutes ? dish.preparationMinutes ~ ' min' : '-' }}</dd>
+<dt class="col-sm-3">Actif</dt><dd class="col-sm-9">{{ dish.active ? 'Oui' : 'Non' }}</dd>
+<dt class="col-sm-3">Description</dt><dd class="col-sm-9">{{ dish.description|default('-') }}</dd>
+<dt class="col-sm-3">Instructions</dt><dd class="col-sm-9">{{ dish.instructions|default('-')|nl2br }}</dd>
+</dl></div></div>
+
+<div class="card mb-4"><div class="card-body">
+<h2 class="h5">Allergènes</h2>
+{% if allergenReport.incomplete %}
+    <div class="alert alert-warning mb-2">
+        <strong>Allergènes incomplets.</strong> Une donnée manque : l'absence d'allergène affiché ne signifie pas que le plat est sans allergène (BR-20).
+        {% if allergenReport.unknownComponents %}Composants sans information fiable : {{ allergenReport.unknownComponents|join(', ') }}.{% elseif dish.recipeItems is empty %}Ce plat n'a pas encore de recette.{% endif %}
+    </div>
+{% endif %}
+{% if allergenReport.allergens is empty %}
+    <p class="text-muted mb-0">Aucun allergène fiable à afficher.</p>
+{% else %}
+    <p class="mb-0">{% for allergen in allergenReport.allergens %}<span class="badge text-bg-secondary me-1">{{ allergen }}</span>{% endfor %}</p>
+{% endif %}
+</div></div>
+
+<h2 class="h5">Recette</h2>
+{% if dish.recipeItems is empty %}<div class="alert alert-warning">BR-01: ce plat n'a pas de recette et ne pourra pas être vendu tant qu'une recette n'est pas définie.</div>{% endif %}
+<table class="table table-striped bg-white"><thead><tr><th>Composant</th><th>Quantité</th><th>Unité</th><th></th></tr></thead><tbody>
+{% for item in dish.recipeItems %}<tr>
+<td>{% if item.ingredient %}Ingrédient: {{ item.ingredient.name }}{% else %}Préparation: {{ item.subPreparation.name }}{% endif %}</td>
+<td>{{ item.quantity }}</td><td>{{ item.unit.value }}</td>
+<td class="text-end"><form method="post" action="{{ path('app_dish_recipe_item_delete',{id:dish.id,itemId:item.id}) }}" onsubmit="return confirm('Supprimer cette ligne ?');"><input type="hidden" name="_token" value="{{ csrf_token('delete-ri'~item.id) }}"><button class="btn btn-sm btn-outline-danger">Retirer</button></form></td>
+</tr>{% else %}<tr><td colspan="4" class="text-muted">Aucune ligne de recette.</td></tr>{% endfor %}
+</tbody></table>
+
+<div class="card"><div class="card-body"><h3 class="h6">Ajouter une ligne de recette</h3>
+<p class="text-muted small">Formulaire simple "ajouter une ligne" (M2). BR-02/BR-03/BR-15 validés.</p>
+{{ form_start(lineForm) }}
+<div class="row g-2">
+<div class="col-md-2">{{ form_row(lineForm.componentType) }}</div>
+<div class="col-md-3">{{ form_row(lineForm.ingredient) }}</div>
+<div class="col-md-3">{{ form_row(lineForm.subPreparation) }}</div>
+<div class="col-md-2">{{ form_row(lineForm.quantity) }}</div>
+<div class="col-md-2">{{ form_row(lineForm.unit) }}</div>
+</div>
+<button class="btn btn-primary mt-2">Ajouter la ligne</button>
+{{ form_end(lineForm) }}</div></div>
+{% endblock %}
