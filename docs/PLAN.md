@@ -360,3 +360,17 @@
 8. **Model**: drop `Ingredient.displayUnit`; keep `baseUnit` only.
 9. **M7**: 1h; keep running `docs/AI_NOTES.md` with AI mistakes/corrections during development.
 10. **Priority**: L5 before L4. **Today's target**: M0-M2 done by ~20:00; **do not start M3 tonight**.
+
+### M4 - Product flows (`feat/m4-product-flows`)
+
+**Delivered**
+- [x] M4 scope = product flows (PRD Level 3); security baseline reused from M2 (form login+CSRF, hashed pwd, role hierarchy GERANT>SERVEUR/CUISINE, access_control, active check).
+- [x] Kitchen status `OrderService::updateItemKitchenStatus` (PENDING>IN_PREPARATION>READY, BR-22) + order status re-derivation (BR-22); `serveItem` recomputes order + flush.
+- [x] Kitchen screen `/kitchen` (ROLE_CUISINE incl. GERANT): confirmed/in-prep/ready orders, table, qty, instructions, per-item status, progress, 10s refresh, CSRF.
+- [x] Waiter order taking `/orders` (view all; create/confirm + serve ROLE_SERVEUR incl. GERANT; kitchen cannot create/serve), CSRF, reuses `OrderService`.
+- [x] Kitchen KITCHEN_ERROR preparation loss (`StockService::recordLoss`, CSRF); kitchen restricted to KITCHEN_ERROR.
+
+**Deferred**
+- [ ] Manager dashboard PRD 7.4 metrics.
+- [ ] Menu-section ordering UI; order cancel/edit UI; `/losses` `/purchases` `/inventory` manager UI; `/users` CRUD UI.
+- [ ] M4 security test matrix (per-role every route, PRD section 10) — partially covered (kitchen/orders access tests).

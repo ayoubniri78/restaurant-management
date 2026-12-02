@@ -70,3 +70,13 @@
 - **StockService::recordLoss**: LOSS movement, strictly positive quantity (rejects 0/negative), mandatory `LossReason` (EXPIRED/DAMAGED/KITCHEN_ERROR/WASTE), mandatory responsible `User`, optional comment, optional orderItem link; single transaction; pessimistic lock; BR-08 (stock cannot go negative); BR-09 movement. Cost snapshot uses current avg unit cost. PRD BR-19 satisfied at service level.
 - **Kitchen restriction**: kitchen may report only KITCHEN_ERROR (PRD section 3) — NOT enforced in StockService; enforced at security/controller in M4 (matches plan "KITCHEN_ERROR role constraint covered in M4 security tests"). Service itself allows any reason; role gating is a security concern.
 - **Ambiguity (simplest)**: loss recorded at ingredient level; orderItem link optional. Kitchen preparation-loss UI/security deferred to M4.
+
+## 2026-12-02 - M4 product flows - scope + kitchen/waiter screens
+
+- **Scope decision**: user picked "M4 Product flows" (PRD Level 3) on pre-created `feat/m4-product-flows`. Security baseline (form login + CSRF, hashed passwords, `role_hierarchy` ROLE_GERANT > ROLE_SERVEUR + ROLE_CUISINE, `access_control`, `UserChecker` active, `IsGranted`, public only `/login`) already delivered in M2; not re-done. No new migration.
+- **Kitchen status**: `OrderService::updateItemKitchenStatus` (PENDING > IN_PREPARATION > READY only; kitchen cannot SERVED/CANCELLED; invalid transitions BR-22; re-derives order status BR-22; flush). `serveItem` now recomputes order status (order reaches SERVED when all served) + flushes. 
+- **Order status recompute**: `recomputeOrderStatus` derives from dish-bearing items only (menu parents aren't kitchen work); skips CANCELLED orders.
+- **Kitchen screen** (`/kitchen`, ROLE_CUISINE incl. GERANT): confirmed/in-prep/ready orders, table number, quantity, dish instructions, per-item status, progress, 10s meta refresh (PRD), CSRF-protected POSTs; no public API.
+- **Order taking** (`/orders`, view any role; create/confirm + serve = ROLE_SERVEUR incl. GERANT): minimal waiter flow reusing `OrderService`, CSRF; kitchen cannot create/serve. Menu-section ordering UI + cancel/edit deferred.
+- **Kitchen loss restriction (from M3c)**: kitchen can report preparation loss with reason KITCHEN_ERROR ONLY (`StockService::recordLoss`, CSRF); manager-only other loss reasons + `/losses` + `/purchases` + `/inventory` UI deferred (services exist). 
+- **Dashboard**: minimal page only; full PRD 7.4 metrics (total orders/sales, best-selling, margin, stock, low-stock, suggested purchases, losses, discrepancies) deferred to a later M4 step. Previously kitchen-only `OrderItemStatus::SERVED` could leave order not SERVED; fixed.
