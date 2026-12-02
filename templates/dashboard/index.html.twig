@@ -5,6 +5,62 @@
 {% block body %}
 <div class="py-4">
     <h1 class="h3 mb-3">Tableau de bord</h1>
-    <div class="alert alert-info">Indicateurs détaillés (CA, marge, ruptures) à compléter. Les modules de gestion sont disponibles via la navigation.</div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Commandes</div><div class="fs-3">{{ dashboard.totalOrders }}</div></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Chiffre d'affaires</div><div class="fs-3">{{ dashboard.totalSales }} <span class="fs-6">MAD</span></div></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Ruptures / sous seuil</div><div class="fs-3">{{ dashboard.lowStockIngredients|length }}</div></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Écarts inventaire</div><div class="fs-3">{{ dashboard.inventoryDiscrepancies|length }}</div></div></div></div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card"><div class="card-header">Marge par plat</div>
+                <div class="card-body p-0"><table class="table table-sm mb-0">
+                    <thead><tr><th>Plat</th><th class="text-end">Prix</th><th class="text-end">Coût</th><th class="text-end">Marge</th><th class="text-end">%</th></tr></thead>
+                    <tbody>
+                        {% for d in dashboard.marginPerDish %}<tr><td>{{ d.name }}</td><td class="text-end">{{ d.price }}</td><td class="text-end">{{ d.cost }}</td><td class="text-end">{{ d.margin }}</td><td class="text-end">{{ d.marginPercent }}</td></tr>{% endfor %}
+                    </tbody></table></div></div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card mb-3"><div class="card-header">Plats les plus vendus</div>
+                <div class="card-body p-0"><table class="table table-sm mb-0">
+                    <thead><tr><th>Plat</th><th class="text-end">Quantité</th></tr></thead>
+                    <tbody>
+                        {% for d in dashboard.bestSellingDishes %}<tr><td>{{ d.name }}</td><td class="text-end">{{ d.quantity }}</td></tr>{% else %}<tr><td colspan="2" class="text-muted">Aucune vente.</td></tr>{% endfor %}
+                    </tbody></table></div></div>
+
+            <div class="card"><div class="card-header">Suggestions de réapprovisionnement</div>
+                <div class="card-body p-0"><table class="table table-sm mb-0">
+                    <thead><tr><th>Ingrédient</th><th class="text-end">Stock</th><th class="text-end">Min</th><th class="text-end">Suggéré</th></tr></thead>
+                    <tbody>
+                        {% for s in dashboard.suggestedPurchases %}<tr><td>{{ s.name }}</td><td class="text-end">{{ s.currentStock }}</td><td class="text-end">{{ s.minStock }}</td><td class="text-end">{{ s.suggestedQty }}</td></tr>{% else %}<tr><td colspan="4" class="text-muted">Rien à réapprovisionner.</td></tr>{% endfor %}
+                    </tbody></table></div></div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card"><div class="card-header">Stocks</div>
+                <div class="card-body p-0" style="max-height:24rem;overflow:auto;"><table class="table table-sm mb-0">
+                    <thead><tr><th>Ingrédient</th><th class="text-end">Stock</th><th class="text-end">Min</th><th>Unité</th></tr></thead>
+                    <tbody>
+                        {% for i in dashboard.stockLevels %}<tr><td>{{ i.name }}</td><td class="text-end">{{ i.currentStock }}</td><td class="text-end">{{ i.minStock }}</td><td>{{ i.baseUnit.value }}</td></tr>{% endfor %}
+                    </tbody></table></div></div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card mb-3"><div class="card-header">Pertes par motif</div>
+                <div class="card-body p-0"><table class="table table-sm mb-0">
+                    <thead><tr><th>Motif</th><th class="text-end">Quantité</th></tr></thead>
+                    <tbody>
+                        {% for l in dashboard.lossesByReason %}<tr><td>{{ l.reason }}</td><td class="text-end">{{ l.quantity }}</td></tr>{% else %}<tr><td colspan="2" class="text-muted">Aucune perte.</td></tr>{% endfor %}
+                    </tbody></table></div></div>
+
+            <div class="card"><div class="card-header">Écarts d'inventaire</div>
+                <div class="card-body p-0"><table class="table table-sm mb-0">
+                    <thead><tr><th>Ingrédient</th><th class="text-end">Théorique</th><th class="text-end">Compté</th><th class="text-end">Écart</th></tr></thead>
+                    <tbody>
+                        {% for e in dashboard.inventoryDiscrepancies %}<tr><td>{{ e.ingredient }}</td><td class="text-end">{{ e.theoreticalQty }}</td><td class="text-end">{{ e.countedQty }}</td><td class="text-end">{{ e.variance }}</td></tr>{% else %}<tr><td colspan="4" class="text-muted">Aucun écart.</td></tr>{% endfor %}
+                    </tbody></table></div></div>
+        </div>
+    </div>
 </div>
 {% endblock %}

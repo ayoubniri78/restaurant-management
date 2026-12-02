@@ -8,6 +8,10 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class HomeController extends AbstractController
 {
+    public function __construct(private readonly \App\Service\DashboardService $dashboardService)
+    {
+    }
+
     #[Route('/', name: 'app_home')]
     public function index(): Response
     {
@@ -26,6 +30,6 @@ class HomeController extends AbstractController
     public function dashboard(): Response
     {
         $this->denyAccessUnlessGranted('ROLE_GERANT');
-        return $this->render('dashboard/index.html.twig');
+        return $this->render('dashboard/index.html.twig', ['dashboard' => $this->dashboardService->build()]);
     }
 }
