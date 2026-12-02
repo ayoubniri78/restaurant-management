@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commandes{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Commandes</h1>
+        {% if is_granted('ROLE_SERVEUR') %}
+            <a href="{{ path('app_order_new') }}" class="btn btn-primary">Nouvelle commande</a>
+        {% endif %}
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+
+    {% if orders is empty %}
+        <div class="alert alert-info">Aucune commande.</div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr><th>#</th><th>Table</th><th>Statut</th><th>Articles</th><th>Serveur</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td>{{ order.id }}</td>
+                            <td>{{ order.diningTable.number }}</td>
+                            <td>{{ order.status.value }}</td>
+                            <td>
+                                {% for item in order.items|filter(i => i.dish is not null) %}
+                                    <span class="badge text-bg-light text-dark border">
+                                        {{ item.quantity }} × {{ item.dish.name }} · {{ item.status.value }}
+                                    </span>
+                                    {% if is_granted('ROLE_SERVEUR') and (item.status.value == 'READY') %}
+                                        <form method="post" action="{{ path('app_order_item_serve', {id: item.id}) }}" class="d-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('serve_item_' ~ item.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-success">Servir</button>
+                                        </form>
+                                    {% endif %}
+                                {% else %}
+                                    —
+                                {% endfor %}
+                            </td>
+                            <td>{{ order.waiter.userIdentifier }}</td>
+                            <td></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}
