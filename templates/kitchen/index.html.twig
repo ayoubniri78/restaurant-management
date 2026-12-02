@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Écran cuisine{% endblock %}
+
+{% block stylesheets %}
+    <meta http-equiv="refresh" content="10">
+{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Écran cuisine</h1>
+        <span class="text-muted small">Rafraîchissement automatique toutes les 10 s</span>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+
+    {% if orders is empty %}
+        <div class="alert alert-info">Aucune commande en cuisine.</div>
+    {% endif %}
+
+    <div class="row g-3">
+        {% for order in orders %}
+            {% set dishItems = order.items|filter(i => i.dish is not null) %}
+            {% set done = dishItems|filter(i => i.status.value == 'READY' or i.status.value == 'SERVED')|length %}
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between">
+                        <strong>Table {{ order.diningTable.number }}</strong>
+                        <span class="badge text-bg-secondary">{{ order.status.value }}</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="small text-muted mb-2">
+                            Commande #{{ order.id }}
+                        </p>
+                        <p class="mb-2"><span class="badge text-bg-primary">{{ done }} / {{ dishItems|length }}</span> prêts</p>
+
+                        {% for item in dishItems %}
+                            <div class="border rounded p-2 mb-2">
+                                <div class="d-flex justify-content-between">
+                                    <strong>{{ item.quantity }} × {{ item.dish.name }}</strong>
+                                    <span class="badge
+                                        {% if item.status.value == 'READY' %}text-bg-success
+                                        {% elseif item.status.value == 'IN_PREPARATION' %}text-bg-warning
+                                        {% else %}text-bg-light text-dark{% endif %}">
+                                        {{ item.status.value }}
+                                    </span>
+                                </div>
+                                {% if item.dish.instructions %}
+                                    <div class="small text-muted mt-1">{{ item.dish.instructions }}</div>
+                                {% endif %}
+
+                                <div class="mt-2">
+                                    {% if item.status.value == 'PENDING' %}
+                                        <form method="post" action="{{ path('app_kitchen_item_in_preparation', {id: item.id}) }}" class="d-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('kitchen_item_' ~ item.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Démarrer</button>
+                                        </form>
+                                    {% elseif item.status.value == 'IN_PREPARATION' %}
+                                        <form method="post" action="{{ path('app_kitchen_item_ready', {id: item.id}) }}" class="d-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('kitchen_item_' ~ item.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-success">Prêt</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}
