@@ -176,6 +176,52 @@ class OrderService
         $orderItem->setConsumedAt(new \DateTimeImmutable());
         $orderItem->setServedAt(new \DateTimeImmutable());
         $orderItem->setStatus(OrderItemStatus::SERVED);
+
+        $this->recomputeOrderStatus($orderItem->getOrder());
+        $this->entityManager->flush();
+    }
+
+    /**
+     * Kitchen status (PRD section 3, BR-22): PENDING > IN_PREPARATION > READY; kitchen cannot serve.
+     * Only valid transitions are allowed; order status is re-derived from items.
+     */
+    public function updateItemKitchenStatus(OrderItem $item, OrderItemStatus $to): void
+    {
+        if ($item->getStatus() === OrderItemStatus::CANCELLED) {
+            throw new \RuntimeException('Cannot change kitchen status of a cancelled item (BR-22).');
+        }
+        if ($to !== OrderItemStatus::IN_PREPARATION && $to !== OrderItemStatus::READY) {
+            throw new \RuntimeException('Kitchen can only set IN_PREPARATION or READY (BR-22).');
+        }
+        if (!($this->orderWorkflow->isValidItemTransition($item->getStatus(), $to))) {
+            throw new \RuntimeException('Invalid kitchen transition from ' . $item->getStatus()->value . ' (BR-22).');
+        }
+
+        $item->setStatus($to);
+        $this->recomputeOrderStatus($item->getOrder());
+        $this->entityManager->flush();
+    }
+
+    /**
+     * BR-22: derive order status from dish-bearing items (menu parents are not kitchen work).
+     */
+    private function recomputeOrderStatus(?CustomerOrder $order): void
+    {
+        if ($order === null || $order->getStatus() === OrderStatus::CANCELLED) {
+            return;
+        }
+
+        $statuses = [];
+        foreach ($order->getItems() as $item) {
+            if ($item->getDish() === null) {
+                continue;
+            }
+            $statuses[] = $item->getStatus();
+        }
+
+        if ($statuses !== []) {
+            $order->setStatus($this->orderWorkflow->deriveOrderStatusFromItems($statuses));
+        }
     }
 
     private function isDishAllowedInMenu(Menu $menu, Dish $dish): bool
