@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env.local
+.env.*.local
+var/
+vendor/
+public/assets/
+public/bundles/
+assets/vendor/
+.phpunit.cache/
+phpunit.xml
+ai-traces/
+node_modules/
+Dockerfile
+compose*.yaml
