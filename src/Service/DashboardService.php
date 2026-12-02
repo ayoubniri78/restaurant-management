@@ -4,6 +4,7 @@ namespace App\Service;
 
 use App\Entity\Dish;
 use App\Entity\Ingredient;
+use App\Enum\LossReason;
 use App\Enum\OrderItemStatus;
 use App\Enum\OrderStatus;
 use App\Enum\StockMovementType;
@@ -168,7 +169,14 @@ class DashboardService
 
         $out = [];
         foreach ($rows as $row) {
-            $out[] = ['reason' => (string) ($row['reason'] ?? 'N/A'), 'quantity' => $this->norm((string) ($row['qty'] ?? '0'))];
+            $reason = $row['reason'] ?? null;
+            if ($reason instanceof LossReason) {
+                $reason = $reason->value;
+            }
+            $out[] = [
+                'reason' => is_string($reason) && $reason !== '' ? $reason : 'N/A',
+                'quantity' => $this->norm((string) ($row['qty'] ?? '0')),
+            ];
         }
 
         return $out;
