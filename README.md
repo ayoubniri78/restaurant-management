@@ -14,7 +14,7 @@ display, stock movements, costs and gross margins.
 | M4 | Waiter, kitchen, dashboard product flows | Done |
 | M5 | Docker delivery from scratch, `INSTALL.md` | Done |
 | M6 | Open Food Facts allergens (level 4) | Done |
-| M7 | Final packaging (note, AI traces, email) | In progress |
+| M7 | Final packaging (note, AI traces, email) | Done (2026-12-02) |
 
 Known partials are listed in [Known partials](#known-partials).
 
