@@ -274,9 +274,10 @@
 **Estimated time**: 2.5h.
 
 **Commit checkpoints** (`feat/m5-docker-delivery`)
-- `chore: add docker compose stack and entrypoint`
-- `chore: wire migrations fixtures and clean startup`
-- `docs: add install guide and demo accounts`
+- [x] `chore: add docker compose stack and entrypoint`
+- [x] `test: isolate phpunit environment inside docker`
+- [x] `docs: add install guide and docker delivery notes`
+- [x] `chore: use docker-compose.yml and run console as www-data`
 
 ---
 
