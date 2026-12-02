@@ -16,10 +16,10 @@ class HomeController extends AbstractController
             return $this->redirectToRoute('app_dashboard');
         }
         if ($this->isGranted('ROLE_CUISINE')) {
-            return $this->render('home/index.html.twig', ['message' => 'Espace cuisine - écran cuisine à venir (M4).']);
+            return $this->render('home/index.html.twig', ['message' => 'Espace cuisine - écran cuisine disponible.']);
         }
 
-        return $this->render('home/index.html.twig', ['message' => 'Espace serveur - prise de commande à venir (M4).']);
+        return $this->render('home/index.html.twig', ['message' => 'Espace serveur - prise de commande disponible.']);
     }
 
     #[Route('/dashboard', name: 'app_dashboard')]

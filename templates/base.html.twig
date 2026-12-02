@@ -27,6 +27,12 @@
                     <li class="nav-item"><a class="nav-link" href="{{ path('app_supplier_index') }}">Fournisseurs</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ path('app_dining_table_index') }}">Tables</a></li>
                 {% endif %}
+                {% if is_granted('ROLE_SERVEUR') %}
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_order_index') }}">Commandes</a></li>
+                {% endif %}
+                {% if is_granted('ROLE_CUISINE') %}
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_kitchen_index') }}">Écran cuisine</a></li>
+                {% endif %}
             </ul>
             <ul class="navbar-nav ms-auto">
                 {% if app.user %}
