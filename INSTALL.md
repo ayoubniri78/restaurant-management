@@ -92,15 +92,19 @@ docker compose up -d --build
 docker compose logs -f app web db
 
 # Symfony console
-docker compose exec app php bin/console about
-docker compose exec app php bin/console doctrine:migrations:status
+docker compose exec -u www-data app php bin/console about
+docker compose exec -u www-data app php bin/console doctrine:migrations:status
 
 # Automated tests (SQLite test database, does not touch the demo data)
-docker compose exec app php bin/phpunit
+docker compose exec -u www-data app php bin/phpunit
 
 # MySQL shell
 docker compose exec db mysql -uapp -papp restaurant_management
 ```
+
+PHP commands run as `www-data` (the same user as PHP-FPM) so the cache and log
+files created by console commands stay writable by the application. The
+`chown` command in the troubleshooting section is the exception: it needs root.
 
 To reset the demo data:
 
@@ -112,7 +116,7 @@ docker compose up -d --build
 or, without deleting the volume:
 
 ```bash
-docker compose exec app php bin/console doctrine:fixtures:load -n
+docker compose exec -u www-data app php bin/console doctrine:fixtures:load -n
 ```
 
 `doctrine:fixtures:load` purges the database before loading; do not run it on

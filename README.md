@@ -78,7 +78,7 @@ Full installation, commands and troubleshooting: [INSTALL.md](INSTALL.md).
 
 ```bash
 # Docker
-docker compose exec app php bin/phpunit
+docker compose exec -u www-data app php bin/phpunit
 
 # Local
 php bin/phpunit
@@ -93,10 +93,10 @@ data.
 Lint and schema checks:
 
 ```bash
-docker compose exec app php bin/console lint:twig templates
-docker compose exec app php bin/console lint:container
-docker compose exec app php bin/console lint:yaml config
-docker compose exec app php bin/console doctrine:schema:validate
+docker compose exec -u www-data app php bin/console lint:twig templates
+docker compose exec -u www-data app php bin/console lint:container
+docker compose exec -u www-data app php bin/console lint:yaml config
+docker compose exec -u www-data app php bin/console doctrine:schema:validate
 ```
 
 ## Known partials

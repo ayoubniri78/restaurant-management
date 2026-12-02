@@ -13,3 +13,4 @@ ai-traces/
 node_modules/
 Dockerfile
 compose*.yaml
+docker-compose.yml

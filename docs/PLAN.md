@@ -265,10 +265,10 @@
 
 **BR-xx covered**: None new; validates delivery of all implemented rules.
 
-**Delivered (feat/m5-docker-delivery)**: `Dockerfile` (PHP 8.3 FPM + bcmath/intl/pdo_mysql/pdo_sqlite/opcache), `compose.yaml` (`app` / `web` / `db` MySQL 8, healthchecks, `db_data` volume), idempotent entrypoint (wait → migrate → fixtures only when empty), `.dockerignore`, nginx and PHP-FPM configs, `phpunit` environment isolation, `INSTALL.md` and updated `README.md`. Verified from a deleted volume: build, migrations, fixtures, 3 role logins, waiter → kitchen → serve, stock decreased once, kitchen loss + BR-08, full suite in the container.
+**Delivered (feat/m5-docker-delivery)**: `Dockerfile` (PHP 8.3 FPM + bcmath/intl/pdo_mysql/pdo_sqlite/opcache), `docker-compose.yml` (`app` / `web` / `db` MySQL 8, healthchecks, `db_data` volume), idempotent entrypoint (wait → migrate → fixtures only when empty), `.dockerignore`, nginx and PHP-FPM configs, `phpunit` environment isolation, `INSTALL.md` and updated `README.md`. Verified from a deleted volume: build, migrations, fixtures, 3 role logins, waiter → kitchen → serve, stock decreased once, kitchen loss + BR-08, full suite in the container.
 
 **Tests to write**
-- [x] Full test suite passes in Docker: `docker compose exec app php bin/phpunit` (93 tests, 359 assertions).
+- [x] Full test suite passes in Docker: `docker compose exec -u www-data app php bin/phpunit` (93 tests, 359 assertions).
 - [x] Manual smoke checklist in INSTALL: login 3 roles, create order, confirm, kitchen ready, serve, stock decreased (verified on a fresh Docker stack).
 
 **Estimated time**: 2.5h.
