@@ -1,1 +1,49 @@
-{% extends 'base.html.twig' %}{% block title %}Modifier ingrédient{% endblock %}{% block body %}<h1 class="h3 mb-3">Modifier l'ingrédient</h1><div class="card"><div class="card-body">{{ include('ingredient/_form.html.twig',{button_label:'Mettre à jour'}) }}</div></div>{% endblock %}
+{% extends 'base.html.twig' %}{% block title %}Modifier ingrédient{% endblock %}
+{% block body %}
+<h1 class="h3 mb-3">Modifier l'ingrédient : {{ ingredient.name }}</h1>
+
+<div class="card mb-4"><div class="card-body">
+{{ include('ingredient/_form.html.twig',{button_label:'Mettre à jour'}) }}
+</div></div>
+
+<div class="card mb-4"><div class="card-body">
+<h2 class="h5">Allergènes (Open Food Facts)</h2>
+
+{% set unknown = allergenReport.status.value == 'UNKNOWN' %}
+{% set declaredNone = ingredient.manualAllergens is not null and ingredient.manualAllergens is empty %}
+{% if unknown %}
+    <div class="alert alert-warning mb-3">Allergènes <strong>inconnus</strong> : aucune donnée fiable n'est disponible. Cela ne signifie pas « sans allergène » (BR-20).</div>
+{% elseif declaredNone %}
+    <div class="alert alert-info mb-3">Aucun allergène connu : le gérant a déclaré explicitement l'absence d'allergène pour cet ingrédient.</div>
+{% else %}
+    <div class="alert alert-success mb-3">Allergènes connus :
+        {% for allergen in allergenReport.allergens %}
+            <span class="badge text-bg-success">{{ allergen }}</span>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<dl class="row">
+    <dt class="col-sm-3">Code-barres</dt>
+    <dd class="col-sm-9">{{ ingredient.externalProduct ? ingredient.externalProduct.barcode : '-' }}</dd>
+    <dt class="col-sm-3">Fiche produit</dt>
+    <dd class="col-sm-9">{{ ingredient.externalProduct and ingredient.externalProduct.name ? ingredient.externalProduct.name : '-' }}</dd>
+    <dt class="col-sm-3">Statut Open Food Facts</dt>
+    <dd class="col-sm-9">
+        {% if not ingredient.externalProduct %}-{% elseif unknown %}<span class="badge text-bg-warning">Inconnu</span>{% else %}<span class="badge text-bg-success">Connu</span>{% endif %}
+    </dd>
+    <dt class="col-sm-3">Consulté le</dt>
+    <dd class="col-sm-9">{{ ingredient.externalProduct and ingredient.externalProduct.fetchedAt ? ingredient.externalProduct.fetchedAt|date('d/m/Y H:i') : '-' }}</dd>
+</dl>
+
+{{ form_start(allergenForm, {action: path('app_ingredient_allergens', {id: ingredient.id})}) }}
+<div class="row g-2">
+    <div class="col-md-5">{{ form_row(allergenForm.barcode) }}</div>
+    <div class="col-md-5">{{ form_row(allergenForm.manualAllergens) }}</div>
+</div>
+{{ form_row(allergenForm.noAllergens) }}
+<button class="btn btn-primary">Interroger et enregistrer</button>
+<span class="text-muted small ms-2">Laissez le code-barres vide pour n'enregistrer que les allergènes manuels. Recherche manuelle uniquement (pas de douchette).</span>
+{{ form_end(allergenForm) }}
+</div></div>
+{% endblock %}

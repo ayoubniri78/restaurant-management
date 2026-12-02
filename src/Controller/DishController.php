@@ -8,6 +8,7 @@ use App\Form\DishType;
 use App\Form\RecipeLineType;
 use App\Repository\DishRepository;
 use App\Repository\PreparationRepository;
+use App\Service\AllergenService;
 use App\Service\RecipeExpander;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -53,7 +54,7 @@ class DishController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_dish_show', methods: ['GET', 'POST'])]
-    public function show(Request $request, Dish $dish, EntityManagerInterface $em, PreparationRepository $prepRepo, RecipeExpander $expander): Response
+    public function show(Request $request, Dish $dish, EntityManagerInterface $em, PreparationRepository $prepRepo, RecipeExpander $expander, AllergenService $allergenService): Response
     {
         $lineForm = $this->createForm(RecipeLineType::class, null, ['preparation_choices' => $prepRepo->findBy([], ['name' => 'ASC'])]);
         $lineForm->handleRequest($request);
@@ -90,7 +91,11 @@ class DishController extends AbstractController
             return $this->redirectToRoute('app_dish_show', ['id' => $dish->getId()]);
         }
 
-        return $this->render('dish/show.html.twig', ['dish' => $dish, 'lineForm' => $lineForm]);
+        return $this->render('dish/show.html.twig', [
+            'dish' => $dish,
+            'lineForm' => $lineForm,
+            'allergenReport' => $allergenService->dishAllergens($dish),
+        ]);
     }
 
     #[Route('/{id}/edit', name: 'app_dish_edit', methods: ['GET', 'POST'])]

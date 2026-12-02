@@ -13,7 +13,7 @@ display, stock movements, costs and gross margins.
 | M3 | Stock core, order workflow, purchases/inventory services | Done (services + tests) |
 | M4 | Waiter, kitchen, dashboard product flows | Done |
 | M5 | Docker delivery from scratch, `INSTALL.md` | Done |
-| M6 | Open Food Facts allergens (level 4) | Not started |
+| M6 | Open Food Facts allergens (level 4) | Done |
 | M7 | Final packaging (note, AI traces, email) | Not started |
 
 Known partials are listed in [Known partials](#known-partials).
@@ -101,8 +101,6 @@ docker compose exec -u www-data app php bin/console doctrine:schema:validate
 
 ## Known partials
 
-- **Open Food Facts (level 4, M6)** is not implemented yet: no barcode lookup,
-  no `ExternalProduct` UI, no allergen aggregation on dishes.
 - **Dedicated manager screens for purchases, inventory and losses** are not
   built yet; the services and integration tests exist (`PurchaseService`,
   `InventoryService`, `StockService`), and the kitchen loss form is available.

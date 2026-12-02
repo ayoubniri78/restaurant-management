@@ -98,6 +98,26 @@ class AllergenServiceTest extends TestCase
         self::assertSame(AllergenStatus::UNKNOWN, $report['status']);
     }
 
+    public function testManualDeclarationOfNoAllergenIsKnownAndEmpty(): void
+    {
+        $ingredient = $this->ingredient('Sel', []);
+
+        $report = $this->service->ingredientAllergens($ingredient);
+
+        self::assertSame([], $report['allergens']);
+        self::assertSame(AllergenStatus::KNOWN, $report['status']);
+    }
+
+    public function testExplicitNoAllergenDeclarationOverridesAnUnknownProduct(): void
+    {
+        $ingredient = $this->ingredient('Farine', [], $this->product([], AllergenStatus::UNKNOWN));
+
+        $report = $this->service->ingredientAllergens($ingredient);
+
+        self::assertSame([], $report['allergens']);
+        self::assertSame(AllergenStatus::KNOWN, $report['status']);
+    }
+
     public function testTagsAreNormalizedDeduplicatedAndNoneIsIgnored(): void
     {
         $ingredient = $this->ingredient(

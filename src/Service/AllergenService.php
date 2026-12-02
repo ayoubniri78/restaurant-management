@@ -30,7 +30,18 @@ class AllergenService
             $tags = array_merge($tags, $externalProduct->getAllergens() ?? []);
         }
 
-        $tags = array_merge($tags, $ingredient->getManualAllergens() ?? []);
+        $manualAllergens = $ingredient->getManualAllergens();
+        if (null !== $manualAllergens) {
+            // A manual declaration is data, even when empty: the manager
+            // explicitly states that no allergen is known for this ingredient.
+            $tags = array_merge($tags, $manualAllergens);
+
+            return [
+                'allergens' => $this->normalize($tags),
+                'status' => AllergenStatus::KNOWN,
+            ];
+        }
+
         $allergens = $this->normalize($tags);
 
         return [

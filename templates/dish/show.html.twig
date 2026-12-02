@@ -10,6 +10,21 @@
 <dt class="col-sm-3">Instructions</dt><dd class="col-sm-9">{{ dish.instructions|default('-')|nl2br }}</dd>
 </dl></div></div>
 
+<div class="card mb-4"><div class="card-body">
+<h2 class="h5">Allergènes</h2>
+{% if allergenReport.incomplete %}
+    <div class="alert alert-warning mb-2">
+        <strong>Allergènes incomplets.</strong> Une donnée manque : l'absence d'allergène affiché ne signifie pas que le plat est sans allergène (BR-20).
+        {% if allergenReport.unknownComponents %}Composants sans information fiable : {{ allergenReport.unknownComponents|join(', ') }}.{% elseif dish.recipeItems is empty %}Ce plat n'a pas encore de recette.{% endif %}
+    </div>
+{% endif %}
+{% if allergenReport.allergens is empty %}
+    <p class="text-muted mb-0">Aucun allergène fiable à afficher.</p>
+{% else %}
+    <p class="mb-0">{% for allergen in allergenReport.allergens %}<span class="badge text-bg-secondary me-1">{{ allergen }}</span>{% endfor %}</p>
+{% endif %}
+</div></div>
+
 <h2 class="h5">Recette</h2>
 {% if dish.recipeItems is empty %}<div class="alert alert-warning">BR-01: ce plat n'a pas de recette et ne pourra pas être vendu tant qu'une recette n'est pas définie.</div>{% endif %}
 <table class="table table-striped bg-white"><thead><tr><th>Composant</th><th>Quantité</th><th>Unité</th><th></th></tr></thead><tbody>

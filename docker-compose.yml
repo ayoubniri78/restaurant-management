@@ -10,6 +10,8 @@ services:
       APP_DEBUG: ${APP_DEBUG:-1}
       DATABASE_URL: mysql://${MYSQL_USER:-app}:${MYSQL_PASSWORD:-app}@db:3306/${MYSQL_DATABASE:-restaurant_management}?serverVersion=8.0&charset=utf8mb4
       LOAD_FIXTURES: ${LOAD_FIXTURES:-1}
+      OFF_API_URL: ${OFF_API_URL:-https://world.openfoodfacts.org}
+      OFF_TIMEOUT: ${OFF_TIMEOUT:-5}
     depends_on:
       db:
         condition: service_healthy

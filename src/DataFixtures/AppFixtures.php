@@ -136,6 +136,30 @@ class AppFixtures extends Fixture
             ['Tortilla', UnitOfMeasure::PIECE, '50', '10', '0.8000'],
         ];
         $out = [];
+        // Allergens of the 14 EU reference allergens present in the demo catalogue.
+        // Any ingredient not listed is explicitly declared without allergen below.
+        $allergens = [
+            'Farine' => ['Gluten'],
+            'Pâtes' => ['Gluten'],
+            'Pain' => ['Gluten'],
+            'Pain burger' => ['Gluten', 'Sésame'],
+            'Beurre' => ['Lait'],
+            'Lait' => ['Lait'],
+            'Crème' => ['Lait'],
+            'Fromage râpé' => ['Lait'],
+            'Mozzarella' => ['Lait'],
+            'Parmesan' => ['Lait'],
+            'Feta' => ['Lait'],
+            'Oeuf' => ['Oeuf'],
+            'Saumon' => ['Poisson'],
+            'Thon' => ['Poisson'],
+            'Crevette' => ['Crustacés'],
+            'Chocolat' => ['Lait', 'Soja'],
+        ];
+        // Left without any allergen data on purpose: the demo shows an
+        // incomplete dish, which must never be read as "no allergen" (BR-20).
+        $undeclared = ['Tortilla'];
+
         foreach ($defs as [$name, $unit, $stock, $min, $cost]) {
             $i = (new Ingredient())
                 ->setName($name)
@@ -144,6 +168,9 @@ class AppFixtures extends Fixture
                 ->setMinStock($min . '.0000')
                 ->setAvgUnitCost($cost)
                 ->setActive(true);
+            if (!in_array($name, $undeclared, true)) {
+                $i->setManualAllergens($allergens[$name] ?? []);
+            }
             $manager->persist($i);
             $out[$name] = $i;
         }

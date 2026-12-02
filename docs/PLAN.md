@@ -286,16 +286,18 @@
 **Goal**: Barcode lookup enriches ingredient allergens; dish displays allergen union/UNKNOWN.
 
 **Deliverables**
-- [ ] `OpenFoodFactsClient` (Symfony HttpClient): barcode lookup, timeout, 404/incomplete-data handling.
-- [ ] Store `ExternalProduct`; link to Ingredient; manual allergen override preserved.
-- [ ] `AllergenService`: effective ingredient allergens = OFF union manual; dish allergens = union of components recursively; any UNKNOWN/incomplete => "allergènes incomplets" (BR-20).
-- [ ] Manager UI: barcode lookup on ingredient, display allergen status; dish detail shows allergens/UNKNOWN.
+- [x] `OpenFoodFactsClient` (Symfony HttpClient): barcode lookup, timeout, 404/incomplete-data handling.
+- [x] Store `ExternalProduct`; link to Ingredient; manual allergen override preserved.
+- [x] `AllergenService`: effective ingredient allergens = OFF union manual; dish allergens = union of components recursively; any UNKNOWN/incomplete => "allergènes incomplets" (BR-20).
+- [x] Manager UI: barcode lookup on ingredient, display allergen status; dish detail shows allergens/UNKNOWN.
 
 **BR-xx covered**: BR-20.
 
 **Tests to write**
-- [ ] Unit: allergen aggregation, UNKNOWN propagation, manual override union.
-- [ ] Integration: OFF client mocked for timeout/404/incomplete payload; missing data becomes UNKNOWN.
+- [x] Unit: allergen aggregation, UNKNOWN propagation, manual override union.
+- [x] Integration: OFF client mocked for timeout/404/incomplete payload; missing data becomes UNKNOWN.
+
+**Status**: delivered on `feat/m6-open-food-facts` (client + aggregation + UI + tests; not yet browser-verified).
 
 **Estimated time**: 1.5h. **Only start if M0-M5 stable and merged. L5 before L4.**
 

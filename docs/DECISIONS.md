@@ -107,3 +107,15 @@
 - **Test isolation**: inside the container, `APP_ENV=dev` and the MySQL `DATABASE_URL` are exported, which would make PHPUnit boot the dev container and run `tests/bootstrap.php` against the demo MySQL database. `phpunit.dist.xml` now forces `APP_ENV=test` and the SQLite `DATABASE_URL` with `force="true"`, so `docker compose exec -u www-data app php bin/phpunit` never touches demo data. Covered: 93 tests / 359 assertions in Docker.
 - **Environment scope**: the demo stack runs with `APP_ENV=dev`. Production asset compilation and a no-dev image are out of scope for the 3-day delivery; documented in `INSTALL.md`.
 - **Verification**: fresh volume startup, migrations + fixtures, 3 role logins, waiter order → kitchen Démarrer/Prêt → waiter Servir, stock `20000 → 19500` once, cost snapshot `0.4000`, one `CONSUMPTION` movement, all lints and schema validation OK.
+
+## 2026-12-02 - M6 Open Food Facts allergens
+
+- **Scope**: Level 4 only (PRD), implemented on `feat/m6-open-food-facts` on top of the M5 delivery.
+- **API choice**: `https://world.openfoodfacts.org/api/v2/product/{barcode}.json`, field set `code,product_name,product_name_fr,allergens,allergens_tags`, `User-Agent: RestaurantManagement/1.0 (PFE EMC)`, timeout 5s, no key.
+- **Not found**: HTTP 404 or `status: 0` => lookup returns `null`; nothing is persisted.
+- **Failure handling**: transport error, 5xx or invalid JSON => `OpenFoodFactsException`; manager keeps manual allergens, flashes a French error, no crash, no silent data loss.
+- **Incomplete data**: product found with no usable allergen tags => `ExternalProduct.allergens = null` and status `UNKNOWN`; empty/`none` tags are never interpreted as "no allergen".
+- **Manual override**: comma separated list parsed/trimmed/deduplicated. `manualAllergens = []` (non-null) is now an explicit manager declaration of "no known allergen"; `null` still means "no data entered". Combining a list and the explicit "no allergen" checkbox is rejected.
+- **Effective allergens**: Open Food Facts tags union manual override; normalized/deduplicated; ingredient status `KNOWN` when a manual declaration or a KNOWN product exists, else `UNKNOWN`.
+- **Dish allergens**: union of component allergens recursively through preparations (reusing `RecipeExpander`, cycle guard BR-15); dish marked incomplete when there is no recipe, an empty sub-preparation, a cycle, or any component with `UNKNOWN` status.
+- **Assumptions logged**: automatic conflict detection (OFF English tags vs manual free text) deferred to a later step; public customer-facing allergen display is not built (Out of Scope).
