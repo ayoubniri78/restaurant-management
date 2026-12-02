@@ -74,7 +74,7 @@ class OrderController extends AbstractController
             return $this->redirectToRoute('app_order_new');
         }
 
-        return $this->redirectToRoute('app_kitchen_index');
+        return $this->redirectToRoute('app_order_index');
     }
 
     #[Route('/{id}/cancel', name: 'app_order_cancel', methods: ['POST'])]
