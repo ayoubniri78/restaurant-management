@@ -71,6 +71,7 @@ class PurchaseService
 
             $purchase->setStatus(PurchaseStatus::RECEIVED);
             $purchase->setReceivedAt(new \DateTimeImmutable());
+            $this->entityManager->flush();
             $this->entityManager->commit();
         } catch (\Throwable $e) {
             $this->entityManager->rollback();

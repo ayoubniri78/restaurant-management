@@ -43,19 +43,13 @@ class StockService
      */
     public function consumeForOrder(?OrderItem $orderItem, array $requirements, ?User $user): array
     {
-        $this->entityManager->beginTransaction();
-        try {
-            $movements = [];
-            foreach ($requirements as $requirement) {
-                $movements[] = $this->apply($requirement['ingredient'], $requirement['quantity'], StockMovementType::CONSUMPTION, $user, $orderItem);
-            }
-            $this->entityManager->commit();
-
-            return $movements;
-        } catch (\Throwable $e) {
-            $this->entityManager->rollback();
-            throw $e;
+        // Caller owns the transaction (see OrderService::serveItem): stock + order item are atomic (BR-05, BR-06, PRD integrity).
+        $movements = [];
+        foreach ($requirements as $requirement) {
+            $movements[] = $this->apply($requirement['ingredient'], $requirement['quantity'], StockMovementType::CONSUMPTION, $user, $orderItem);
         }
+
+        return $movements;
     }
 
     /**

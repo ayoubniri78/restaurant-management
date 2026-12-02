@@ -88,6 +88,7 @@ class InventoryService
 
             $inventory->setStatus(InventoryStatus::VALIDATED);
             $inventory->setValidatedAt(new \DateTimeImmutable());
+            $this->entityManager->flush();
             $this->entityManager->commit();
         } catch (\Throwable $e) {
             $this->entityManager->rollback();

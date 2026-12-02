@@ -134,6 +134,7 @@ class OrderService
 
             $order->setStatus(OrderStatus::CONFIRMED);
             $order->setConfirmedAt(new \DateTimeImmutable());
+            $this->entityManager->flush();
             $this->entityManager->commit();
         } catch (\Throwable $e) {
             $this->entityManager->rollback();
@@ -157,28 +158,43 @@ class OrderService
         }
 
         $dish = $orderItem->getDish();
-        $requirements = [];
-        foreach ($this->recipeExpander->expandDish($dish, (string) $orderItem->getQuantity()) as $requirement) {
-            $requirements[] = ['ingredient' => $requirement['ingredient'], 'quantity' => $requirement['quantity']];
+
+        // BR-05/BR-06 + PRD integrity: serve in ONE transaction (order item lock + stock + consumedAt + order status).
+        $this->entityManager->beginTransaction();
+        try {
+            $this->entityManager->lock($orderItem, LockMode::PESSIMISTIC_WRITE);
+
+            // Re-check inside the lock: an item never consumes stock more than once (BR-06).
+            if ($orderItem->getConsumedAt() !== null) {
+                throw new \RuntimeException('Order item already consumed stock (BR-06).');
+            }
+
+            $requirements = [];
+            foreach ($this->recipeExpander->expandDish($dish, (string) $orderItem->getQuantity()) as $requirement) {
+                $requirements[] = ['ingredient' => $requirement['ingredient'], 'quantity' => $requirement['quantity']];
+            }
+
+            $movements = $this->stockService->consumeForOrder($orderItem, $requirements, $user);
+
+            $cost = '0';
+            foreach ($movements as $movement) {
+                $consumedQuantity = $this->unitConverter->isNegative($movement->getQuantity())
+                    ? substr($movement->getQuantity(), 1)
+                    : $movement->getQuantity();
+                $cost = bcadd($cost, bcmul($this->unitConverter->normalizeDecimal($consumedQuantity), $this->unitConverter->normalizeDecimal($movement->getUnitCost() ?? '0'), 8), 8);
+            }
+            $orderItem->setCostSnapshot($this->unitConverter->formatDecimal($cost, 4));
+            $orderItem->setConsumedAt(new \DateTimeImmutable());
+            $orderItem->setServedAt(new \DateTimeImmutable());
+            $orderItem->setStatus(OrderItemStatus::SERVED);
+
+            $this->recomputeOrderStatus($orderItem->getOrder());
+            $this->entityManager->flush();
+            $this->entityManager->commit();
+        } catch (\Throwable $e) {
+            $this->entityManager->rollback();
+            throw $e;
         }
-
-        // Stock consumption runs in one transaction with pessimistic ingredient locks (see StockService).
-        $movements = $this->stockService->consumeForOrder($orderItem, $requirements, $user);
-
-        $cost = '0';
-        foreach ($movements as $movement) {
-            $consumedQuantity = $this->unitConverter->isNegative($movement->getQuantity())
-                ? substr($movement->getQuantity(), 1)
-                : $movement->getQuantity();
-            $cost = bcadd($cost, bcmul($this->unitConverter->normalizeDecimal($consumedQuantity), $this->unitConverter->normalizeDecimal($movement->getUnitCost() ?? '0'), 8), 8);
-        }
-        $orderItem->setCostSnapshot($this->unitConverter->formatDecimal($cost, 4));
-        $orderItem->setConsumedAt(new \DateTimeImmutable());
-        $orderItem->setServedAt(new \DateTimeImmutable());
-        $orderItem->setStatus(OrderItemStatus::SERVED);
-
-        $this->recomputeOrderStatus($orderItem->getOrder());
-        $this->entityManager->flush();
     }
 
     /**
