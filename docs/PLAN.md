@@ -297,7 +297,7 @@
 - [x] Unit: allergen aggregation, UNKNOWN propagation, manual override union.
 - [x] Integration: OFF client mocked for timeout/404/incomplete payload; missing data becomes UNKNOWN.
 
-**Status**: delivered on `feat/m6-open-food-facts` (client + aggregation + UI + tests; not yet browser-verified).
+**Status**: delivered on `feat/m6-open-food-facts` (client + aggregation + UI + tests, browser-verified on 2026-12-02); merged into `dev` (HEAD `044f4b8`).
 
 **Estimated time**: 1.5h. **Only start if M0-M5 stable and merged. L5 before L4.**
 
@@ -311,6 +311,8 @@
 ## M7 - Final packaging (deadline-critical)
 
 **Goal**: Submit all required artifacts before 22:00.
+
+**Status**: pending - starts once M6 is merged into `dev` (done: `044f4b8`).
 
 **Deliverables**
 - [ ] `docs/AI_NOTES.md` maintained during development: running list of AI mistakes and corrections (start in M0, update each milestone).
