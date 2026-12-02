@@ -13,6 +13,10 @@
     <php>
         <ini name="display_errors" value="1" />
         <ini name="error_reporting" value="-1" />
+        <!-- Force the test environment even when the container exports APP_ENV=dev. -->
+        <env name="APP_ENV" value="test" force="true" />
+        <!-- Keep tests on their own SQLite database; never touch the demo MySQL data. -->
+        <env name="DATABASE_URL" value="sqlite:///%kernel.project_dir%/var/test_%kernel.environment%.db" force="true" />
         <server name="APP_ENV" value="test" force="true" />
         <server name="SHELL_VERBOSITY" value="-1" />
     </php>
