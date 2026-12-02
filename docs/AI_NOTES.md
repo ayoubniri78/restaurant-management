@@ -49,3 +49,10 @@
 - **Impact**: The Symfony stateless CSRF token stayed at the placeholder `csrf-token`, so the request was rejected and redirected back to `/login`; this looked like a broken login.
 - **Correction**: Used the real browser for login and the smoke flow. The CSRF Stimulus controller sets the real token on submit.
 - **Lesson**: Exercise JS-dependent security flows in a browser, not with raw HTTP clients.
+
+### 2026-12-02 - M6 Open Food Facts allergens
+- **Context**: M6 barcode lookup via Open Food Facts, ingredient allergen aggregation, manager UI, dish allergen display, browser E2E.
+- **Mistake**: Manual-override semantics were initially treated as nullable-vs-empty indistinguishable; `manualAllergens = []` (non-null) is the explicit manager declaration of "no known allergen".
+- **Impact**: Without the explicit-empty distinction, dishes with a declared no-allergen ingredient would have been flagged incomplete (BR-20).
+- **Correction**: `IngredientAllergenManager` distinguishes explicit empty list from null; union OFF + manual computed in `AllergenService`.
+- **Lesson**: Nullable vs empty-list semantics must be explicit for boolean-like business declarations; document in DECISIONS.md.
