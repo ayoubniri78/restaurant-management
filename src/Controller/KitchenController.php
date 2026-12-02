@@ -63,7 +63,7 @@ class KitchenController extends AbstractController
             // PRD: kitchen may report preparation loss with reason KITCHEN_ERROR only.
             $this->stockService->recordLoss($ingredient, $quantity, LossReason::KITCHEN_ERROR, $user, 'Cuisine');
             $this->addFlash('success', 'Perte enregistrée.');
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException | \InvalidArgumentException $e) {
             $this->addFlash('error', $e->getMessage());
         }
 

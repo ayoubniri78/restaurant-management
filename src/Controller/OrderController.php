@@ -68,7 +68,7 @@ class OrderController extends AbstractController
             $this->orderService->addDishItemToOrder($order, $dish, $quantity);
             $this->orderService->confirmOrder($order);
             $this->addFlash('success', 'Commande confirmée.');
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException | \InvalidArgumentException $e) {
             $this->addFlash('error', $e->getMessage());
 
             return $this->redirectToRoute('app_order_new');
@@ -92,7 +92,7 @@ class OrderController extends AbstractController
         try {
             $this->orderService->cancelOrder($order);
             $this->addFlash('success', 'Commande annulée.');
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException | \InvalidArgumentException $e) {
             $this->addFlash('error', $e->getMessage());
         }
 
@@ -114,7 +114,7 @@ class OrderController extends AbstractController
         try {
             $this->orderService->cancelItem($item);
             $this->addFlash('success', 'Article annulé.');
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException | \InvalidArgumentException $e) {
             $this->addFlash('error', $e->getMessage());
         }
 
@@ -139,7 +139,7 @@ class OrderController extends AbstractController
         try {
             $this->orderService->serveItem($item, $user);
             $this->addFlash('success', 'Plat servi.');
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException | \InvalidArgumentException $e) {
             $this->addFlash('error', $e->getMessage());
         }
 
