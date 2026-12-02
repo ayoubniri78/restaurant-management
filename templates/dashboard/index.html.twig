@@ -2,15 +2,46 @@
 
 {% block title %}Tableau de bord{% endblock %}
 
+{% block stylesheets %}
+    <style>
+        .dashboard h1 { color: #173f2c; }
+        .stat-card { border-top: 3px solid #2e7d5b; }
+        .stat-card .stat-value { font-size: 2.25rem; font-weight: 700; color: #173f2c; }
+        .stat-card.stat-warning .stat-value { color: #c0392b; }
+        .card-header { font-weight: 600; }
+        .table thead th { background-color: #f2f5f3; }
+    </style>
+{% endblock %}
+
 {% block body %}
-<div class="py-4">
+<div class="py-4 dashboard">
     <h1 class="h3 mb-3">Tableau de bord</h1>
 
     <div class="row g-3 mb-4">
-        <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Commandes</div><div class="fs-3">{{ dashboard.totalOrders }}</div></div></div></div>
-        <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Chiffre d'affaires</div><div class="fs-3">{{ dashboard.totalSales }} <span class="fs-6">MAD</span></div></div></div></div>
-        <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Ruptures / sous seuil</div><div class="fs-3">{{ dashboard.lowStockIngredients|length }}</div></div></div></div>
-        <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Écarts inventaire</div><div class="fs-3">{{ dashboard.inventoryDiscrepancies|length }}</div></div></div></div>
+        <div class="col-md-3"><div class="card h-100 shadow-sm stat-card">
+            <div class="card-body">
+                <div class="text-muted small">Commandes</div>
+                <div class="fs-3 stat-value">{{ dashboard.totalOrders }}</div>
+            </div>
+        </div></div>
+        <div class="col-md-3"><div class="card h-100 shadow-sm stat-card">
+            <div class="card-body">
+                <div class="text-muted small">Chiffre d'affaires</div>
+                <div class="fs-3 stat-value">{{ dashboard.totalSales }} <span class="fs-6">MAD</span></div>
+            </div>
+        </div></div>
+        <div class="col-md-3"><div class="card h-100 shadow-sm stat-card {% if dashboard.lowStockIngredients|length > 0 %}stat-warning{% endif %}">
+            <div class="card-body">
+                <div class="text-muted small">Ruptures / sous seuil</div>
+                <div class="fs-3 stat-value">{{ dashboard.lowStockIngredients|length }}</div>
+            </div>
+        </div></div>
+        <div class="col-md-3"><div class="card h-100 shadow-sm stat-card {% if dashboard.inventoryDiscrepancies|length > 0 %}stat-warning{% endif %}">
+            <div class="card-body">
+                <div class="text-muted small">Écarts inventaire</div>
+                <div class="fs-3 stat-value">{{ dashboard.inventoryDiscrepancies|length }}</div>
+            </div>
+        </div></div>
     </div>
 
     <div class="row g-3">
@@ -19,7 +50,7 @@
                 <div class="card-body p-0"><table class="table table-sm mb-0">
                     <thead><tr><th>Plat</th><th class="text-end">Prix</th><th class="text-end">Coût</th><th class="text-end">Marge</th><th class="text-end">%</th></tr></thead>
                     <tbody>
-                        {% for d in dashboard.marginPerDish %}<tr><td>{{ d.name }}</td><td class="text-end">{{ d.price }}</td><td class="text-end">{{ d.cost }}</td><td class="text-end">{{ d.margin }}</td><td class="text-end">{{ d.marginPercent }}</td></tr>{% endfor %}
+                        {% for d in dashboard.marginPerDish %}<tr><td>{{ d.name }}</td><td class="text-end">{{ d.price }}</td><td class="text-end">{{ d.cost }}</td><td class="text-end">{{ d.margin }}</td><td class="text-end {% if d.marginPercent starts with '-' %}text-danger{% else %}text-success{% endif %}">{{ d.marginPercent }}</td></tr>{% endfor %}
                     </tbody></table></div></div>
         </div>
         <div class="col-lg-6">
