@@ -42,12 +42,26 @@
                                             <button type="submit" class="btn btn-sm btn-outline-success">Servir</button>
                                         </form>
                                     {% endif %}
+                                    {% if is_granted('ROLE_SERVEUR') and item.status.value not in ['SERVED','CANCELLED'] %}
+                                        <form method="post" action="{{ path('app_order_item_cancel', {id: item.id}) }}" class="d-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('cancel_item_' ~ item.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>
+                                        </form>
+                                    {% endif %}
                                 {% else %}
                                     —
                                 {% endfor %}
                             </td>
                             <td>{{ order.waiter.userIdentifier }}</td>
-                            <td></td>
+                            <td>
+                                {% if is_granted('ROLE_SERVEUR') and order.status.value not in ['SERVED','CANCELLED'] %}
+                                    <form method="post" action="{{ path('app_order_cancel', {id: order.id}) }}" class="d-inline"
+                                          onsubmit="return confirm('Annuler cette commande ?');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('cancel_order_' ~ order.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Annuler commande</button>
+                                    </form>
+                                {% endif %}
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>

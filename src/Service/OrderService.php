@@ -198,6 +198,65 @@ class OrderService
     }
 
     /**
+     * BR-22 + BR-07: cancel an order only before it is SERVED; cancelled items never consume stock.
+     * Single transaction; non-served, non-cancelled items are cancelled; served items cannot be cancelled.
+     */
+    public function cancelOrder(CustomerOrder $order): void
+    {
+        if (!$this->orderWorkflow->canCancelOrder($order->getStatus())) {
+            throw new \RuntimeException('Order cannot be cancelled once served/cancelled (BR-22).');
+        }
+
+        $this->entityManager->beginTransaction();
+        try {
+            // A served item means the order cannot be cancelled; check before mutating (BR-22).
+            foreach ($order->getItems() as $item) {
+                if ($item->getStatus() === OrderItemStatus::SERVED) {
+                    throw new \RuntimeException('Cannot cancel an order containing a served item (BR-22).');
+                }
+            }
+            foreach ($order->getItems() as $item) {
+                if ($this->orderWorkflow->canCancelItem($item->getStatus())) {
+                    $item->setStatus(OrderItemStatus::CANCELLED);
+                }
+            }
+            $order->setStatus(OrderStatus::CANCELLED);
+            $this->entityManager->flush();
+            $this->entityManager->commit();
+        } catch (\Throwable $e) {
+            $this->entityManager->rollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * BR-22 + BR-07: cancel a single item only before it is SERVED; cancelled items never consume stock.
+     */
+    public function cancelItem(OrderItem $item): void
+    {
+        if (!$this->orderWorkflow->canCancelItem($item->getStatus())) {
+            throw new \RuntimeException('Order item cannot be cancelled once served/cancelled (BR-22).');
+        }
+
+        $this->entityManager->beginTransaction();
+        try {
+            $item->setStatus(OrderItemStatus::CANCELLED);
+            // Cancel children of a cancelled menu parent.
+            foreach ($item->getChildItems() as $child) {
+                if ($this->orderWorkflow->canCancelItem($child->getStatus())) {
+                    $child->setStatus(OrderItemStatus::CANCELLED);
+                }
+            }
+            $this->recomputeOrderStatus($item->getOrder());
+            $this->entityManager->flush();
+            $this->entityManager->commit();
+        } catch (\Throwable $e) {
+            $this->entityManager->rollback();
+            throw $e;
+        }
+    }
+
+    /**
      * Kitchen status (PRD section 3, BR-22): PENDING > IN_PREPARATION > READY; kitchen cannot serve.
      * Only valid transitions are allowed; order status is re-derived from items.
      */

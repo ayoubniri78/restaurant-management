@@ -77,6 +77,50 @@ class OrderController extends AbstractController
         return $this->redirectToRoute('app_kitchen_index');
     }
 
+    #[Route('/{id}/cancel', name: 'app_order_cancel', methods: ['POST'])]
+    #[IsGranted('ROLE_SERVEUR')]
+    public function cancelOrder(int $id, Request $request): Response
+    {
+        $order = $this->orderRepository->find($id);
+        if ($order === null) {
+            throw $this->createNotFoundException();
+        }
+        if (!$this->isCsrfTokenValid('cancel_order_' . $id, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        try {
+            $this->orderService->cancelOrder($order);
+            $this->addFlash('success', 'Commande annulée.');
+        } catch (\RuntimeException $e) {
+            $this->addFlash('error', $e->getMessage());
+        }
+
+        return $this->redirectToRoute('app_order_index');
+    }
+
+    #[Route('/item/{id}/cancel', name: 'app_order_item_cancel', methods: ['POST'])]
+    #[IsGranted('ROLE_SERVEUR')]
+    public function cancelItem(int $id, Request $request): Response
+    {
+        $item = $this->orderItemRepository->find($id);
+        if ($item === null) {
+            throw $this->createNotFoundException();
+        }
+        if (!$this->isCsrfTokenValid('cancel_item_' . $id, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        try {
+            $this->orderService->cancelItem($item);
+            $this->addFlash('success', 'Article annulé.');
+        } catch (\RuntimeException $e) {
+            $this->addFlash('error', $e->getMessage());
+        }
+
+        return $this->redirectToRoute('app_order_index');
+    }
+
     #[Route('/item/{id}/serve', name: 'app_order_item_serve', methods: ['POST'])]
     #[IsGranted('ROLE_SERVEUR')]
     public function serve(int $id, Request $request): Response
