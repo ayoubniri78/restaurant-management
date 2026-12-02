@@ -216,13 +216,23 @@
 
 **Goal**: End-to-end usable product for the 3 roles.
 
+**Delivered (feat/m4-product-flows)**
+- [x] Waiter: create DRAFT + add dish + confirm hard check (BR-17) + mark SERVED + order history + **cancel order/item before SERVED** (BR-22,BR-07). _(table active-state display + availability display not yet in UI)_
+- [x] Order cancellation `OrderService::cancelOrder/cancelItem` (BR-22, BR-07, CSRF).
+- [x] Kitchen screen: confirmed/in-prep/ready, table, qty, instructions, per-item PENDING>IN_PREPARATION>READY, progress, 10s meta refresh, CSRF.
+- [x] Manager dashboard `DashboardService` + Bootstrap tables: total orders, total sales, best-selling, margin per dish, stock levels, low-stock, suggested purchases, losses by reason, inventory discrepancies; aggregate DQL no N+1.
+- [x] Kitchen loss KITCHEN_ERROR only, `StockService::recordLoss`, CSRF.
+- [x] Status badges + French feedback.
+- [x] **Transactional fixes**: flush before commit + `serveItem`/`receivePurchase`/`validateInventory` atomic (BR-09/10/13/21, BR-05/06); clear+reload regression tests.
+- [x] Security baseline reused (form login+CSRF, hashed pwd, GERANT>SERVEUR/CUISINE, access_control, active, `IsGranted`, PUBLIC `/login`).
+
+**Not yet built**
+- [ ] Menu-section ordering UI (service `addMenuToOrder` exists + BR-14, but **no per-section completeness check**); waiter availability display; table active-state display.
+- [ ] `/users`, `/purchases`, `/inventory`, `/losses` manager screens (services exist); kitchen restriction not also enforced in service/security layer.
+- [ ] Full per-role security matrix (PRD section 10); order `POST` + CSRF negative tests.
+
 **Deliverables**
-- [ ] Waiter: table list with active order state; create/select DRAFT order; add dishes and menu selections; show availability; confirm order (hard check); mark item SERVED; order history.
-- [ ] Menu ordering: **one single form with one select per menu section**, server-side validation for BR-14.
-- [ ] Kitchen screen: confirmed/in-prep/ready orders, table number, quantities, instructions, per-item status actions PENDING>IN_PREPARATION>READY; simple polling/meta refresh/Turbo frame polling.
-- [ ] Manager dashboard: **plain Bootstrap tables and KPIs** only — total orders, total sales, best-selling dishes, margin per dish, stock levels, low-stock ingredients, suggested purchases (below minStock), losses by reason, inventory discrepancies. Aggregate queries, avoid N+1.
-- [ ] Kitchen loss reporting: KITCHEN_ERROR only, via StockService/loss flow.
-- [ ] Status badges and clear French feedback/errors.
+- [x] Waiter + kitchen + dashboard. **[menu ordering UI + `/users` `/purchases` `/inventory` `/losses` + full security matrix still open]**
 
 **BR-xx covered**: Operational coverage of BR-04/05/06/07/12/14/16/17/18/19/22 through UI flows; BR-01 enforced before sale.
 
@@ -360,17 +370,3 @@
 8. **Model**: drop `Ingredient.displayUnit`; keep `baseUnit` only.
 9. **M7**: 1h; keep running `docs/AI_NOTES.md` with AI mistakes/corrections during development.
 10. **Priority**: L5 before L4. **Today's target**: M0-M2 done by ~20:00; **do not start M3 tonight**.
-
-### M4 - Product flows (`feat/m4-product-flows`)
-
-**Delivered**
-- [x] M4 scope = product flows (PRD Level 3); security baseline reused from M2 (form login+CSRF, hashed pwd, role hierarchy GERANT>SERVEUR/CUISINE, access_control, active check).
-- [x] Kitchen status `OrderService::updateItemKitchenStatus` (PENDING>IN_PREPARATION>READY, BR-22) + order status re-derivation (BR-22); `serveItem` recomputes order + flush.
-- [x] Kitchen screen `/kitchen` (ROLE_CUISINE incl. GERANT): confirmed/in-prep/ready orders, table, qty, instructions, per-item status, progress, 10s refresh, CSRF.
-- [x] Waiter order taking `/orders` (view all; create/confirm + serve ROLE_SERVEUR incl. GERANT; kitchen cannot create/serve), CSRF, reuses `OrderService`.
-- [x] Kitchen KITCHEN_ERROR preparation loss (`StockService::recordLoss`, CSRF); kitchen restricted to KITCHEN_ERROR.
-
-**Deferred**
-- [ ] Manager dashboard PRD 7.4 metrics.
-- [ ] Menu-section ordering UI; order cancel/edit UI; `/losses` `/purchases` `/inventory` manager UI; `/users` CRUD UI.
-- [ ] M4 security test matrix (per-role every route, PRD section 10) — partially covered (kitchen/orders access tests).
