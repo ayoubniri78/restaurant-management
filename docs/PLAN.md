@@ -255,19 +255,21 @@
 **Goal**: Clean-machine startup and evaluator-friendly delivery. Docker work moved here from M0.
 
 **Deliverables**
-- [ ] Docker Compose from scratch: `app` (php-fpm 8.2+), `web` (nginx), `db` (MySQL 8), volumes, healthcheck.
-- [ ] Entrypoint/script: install deps, wait for DB, run migrations, load fixtures (automatic or one documented command).
-- [ ] `docker compose up` starts everything; app reachable; demo accounts work.
-- [ ] `INSTALL.md`: prerequisites, install, env setup, commands, demo accounts, troubleshooting, clean-machine notes.
-- [ ] `.env.example` complete; no secrets committed.
-- [ ] `README.md`: scope, stack, quick start, test command, known partials.
-- [ ] Verify PRD §12 deliverables present; git history clean/frequent (no squash/rebase/amend/force-push).
+- [x] Docker Compose from scratch: `app` (php-fpm 8.3), `web` (nginx), `db` (MySQL 8), volumes, healthcheck.
+- [x] Entrypoint/script: wait for DB, run migrations, load fixtures when the DB is empty (automatic).
+- [x] `docker compose up -d --build` starts everything; app reachable on `http://localhost:8080`; demo accounts work.
+- [x] `INSTALL.md`: prerequisites, install, env setup, commands, demo accounts, troubleshooting, clean-machine notes, smoke checklist.
+- [x] `.env.example` complete; no secrets committed.
+- [x] `README.md`: scope, stack, quick start, test command, known partials.
+- [x] Verify PRD §12 deliverables present; git history clean/frequent (no squash/rebase/amend/force-push).
 
 **BR-xx covered**: None new; validates delivery of all implemented rules.
 
+**Delivered (feat/m5-docker-delivery)**: `Dockerfile` (PHP 8.3 FPM + bcmath/intl/pdo_mysql/pdo_sqlite/opcache), `compose.yaml` (`app` / `web` / `db` MySQL 8, healthchecks, `db_data` volume), idempotent entrypoint (wait → migrate → fixtures only when empty), `.dockerignore`, nginx and PHP-FPM configs, `phpunit` environment isolation, `INSTALL.md` and updated `README.md`. Verified from a deleted volume: build, migrations, fixtures, 3 role logins, waiter → kitchen → serve, stock decreased once, kitchen loss + BR-08, full suite in the container.
+
 **Tests to write**
-- [ ] Full test suite passes in Docker: `docker compose exec app php bin/phpunit`.
-- [ ] Manual smoke script/checklist in INSTALL: login 3 roles, create order, confirm, kitchen ready, serve, stock decreased.
+- [x] Full test suite passes in Docker: `docker compose exec app php bin/phpunit` (93 tests, 359 assertions).
+- [x] Manual smoke checklist in INSTALL: login 3 roles, create order, confirm, kitchen ready, serve, stock decreased (verified on a fresh Docker stack).
 
 **Estimated time**: 2.5h.
 
