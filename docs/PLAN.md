@@ -219,12 +219,13 @@
 **Delivered (feat/m4-product-flows)**
 - [x] Waiter: create DRAFT + add dish + confirm hard check (BR-17) + mark SERVED + order history + **cancel order/item before SERVED** (BR-22,BR-07). _(table active-state display + availability display not yet in UI)_
 - [x] Order cancellation `OrderService::cancelOrder/cancelItem` (BR-22, BR-07, CSRF).
-- [x] Kitchen screen: confirmed/in-prep/ready, table, qty, instructions, per-item PENDING>IN_PREPARATION>READY, progress, 10s meta refresh, CSRF.
+- [x] Kitchen screen: confirmed/in-prep/ready, table, qty, instructions, per-item PENDING>IN_PREPARATION>READY, progress, scoped 10s polling (loss form + CSRF preserved), CSRF.
 - [x] Manager dashboard `DashboardService` + Bootstrap tables: total orders, total sales, best-selling, margin per dish, stock levels, low-stock, suggested purchases, losses by reason, inventory discrepancies; aggregate DQL no N+1.
 - [x] Kitchen loss KITCHEN_ERROR only, `StockService::recordLoss`, CSRF.
 - [x] Status badges + French feedback.
 - [x] **Transactional fixes**: flush before commit + `serveItem`/`receivePurchase`/`validateInventory` atomic (BR-09/10/13/21, BR-05/06); clear+reload regression tests.
 - [x] Security baseline reused (form login+CSRF, hashed pwd, GERANT>SERVEUR/CUISINE, access_control, active, `IsGranted`, PUBLIC `/login`).
+- [x] Browser audit fixes: dashboard loss reasons rendered as enum values (no 500), waiter confirmation redirects to `/orders` (not forbidden `/kitchen`), valid/invalid kitchen loss and full waiter→kitchen→serve flow verified.
 
 **Not yet built**
 - [ ] Menu-section ordering UI (service `addMenuToOrder` exists + BR-14, but **no per-section completeness check**); waiter availability display; table active-state display.

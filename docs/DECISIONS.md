@@ -90,3 +90,10 @@
 - **Transactional regression tests**: `TransactionalPersistenceTest` clear+reload; `OrderServiceCancelTest`. 
 - **PLAN**: removed duplicate `### M4`; single `## M4`; marked delivered + open.
 - **Source of truth**: `docs/PRD.md`. **Could NOT read `docs/sujet-2-restaurant.pdf` as model input**; extracted with `pdftotext` and cross-checked original French subject vs PRD (L3 dashboard + BR alignment + roles + stock + inventory). No Out-of-Scope built. **Not started M5**.
+
+## 2026-12-02 - M4 browser audit fixes
+
+- **Kitchen refresh**: replaced the full-page `<meta http-equiv="refresh" content="10">` with scoped polling that replaces only `#kitchen-orders` every 10s. PRD permits either Turbo frame polling or meta refresh; scoped polling keeps the kitchen-loss form, typed quantity and CSRF token intact (the full reload was resetting them). The static loss form stays outside the refreshed region; `error` flashes are displayed (BR-08 feedback).
+- **Dashboard loss reasons**: DQL `getArrayResult()` returns `LossReason` enum instances for `StockMovement.reason`; casting the enum directly to string caused HTTP 500. `DashboardService::lossesByReason()` now maps enum instances to `->value` (fallback `N/A`) and is covered by `DashboardTest`.
+- **Waiter confirmation redirect**: after confirming an order, redirect to `/orders` instead of `/kitchen`. `/kitchen` is `ROLE_CUISINE` (plus GERANT), so a waiter's successful confirmation previously ended on a 403 even though the order was created. The order list shows the confirmation flash and the order state; kitchen users keep polling `/kitchen`. Covered by `OrderAccessTest`.
+- **Browser E2E verified**: manager dashboard + all back-office indexes 200; cuisine 10s refresh preserved typed loss form/CSRF; valid KITCHEN_ERROR loss moved stock once; oversized loss showed BR-08 without mutation; waiter create → kitchen Démarrer/Prêt → waiter Servir consumed stock once and set cost snapshot; order cancel and item cancel both persisted; role matrix matches PRD. `/health` is still absent (404) and is not part of the PRD/M4 scope; not added.
