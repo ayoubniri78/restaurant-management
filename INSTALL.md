@@ -69,6 +69,8 @@ The manager also inherits the waiter and kitchen roles.
 | `MYSQL_PASSWORD` | `app` | app + db |
 | `MYSQL_ROOT_PASSWORD` | `root` | db |
 | `LOAD_FIXTURES` | `1` | app entrypoint |
+| `OFF_API_URL` | `https://world.openfoodfacts.org` | app (Open Food Facts lookup) |
+| `OFF_TIMEOUT` | `5` | app (Open Food Facts lookup, seconds) |
 
 These are demo defaults, not production credentials. Change them before any
 non-local use, for example:
